@@ -27,7 +27,8 @@ export type DashboardRangeKey =
   | "30d"
   | "90d"
   | "this_month"
-  | "prev_month";
+  | "prev_month"
+  | `custom:${string}`;
 
 export type SourceStatus = "connected" | "not_connected" | "error";
 
@@ -39,7 +40,7 @@ export interface SourceResult<T> {
   data: T | null;
 }
 
-const RANGE_LABELS: Record<DashboardRangeKey, string> = {
+const RANGE_LABELS: Record<Exclude<DashboardRangeKey, `custom:${string}`>, string> = {
   "1h": "Last 1 Hour",
   "24h": "Last 24 Hours",
   "7d": "Last 7 Days",
@@ -51,7 +52,20 @@ const RANGE_LABELS: Record<DashboardRangeKey, string> = {
 };
 
 export function parseDashboardRange(raw?: unknown): DashboardRangeKey {
-  const key = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (typeof raw !== "string") return "7d";
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("custom:")) {
+    const [startRaw, endRaw] = trimmed.slice(7).split(",");
+    if (startRaw && endRaw) {
+      const start = new Date(startRaw);
+      const end = new Date(endRaw);
+      if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end > start) {
+        return `custom:${start.toISOString()},${end.toISOString()}`;
+      }
+    }
+    return "7d";
+  }
+  const key = trimmed.toLowerCase();
   return key in RANGE_LABELS ? (key as DashboardRangeKey) : "7d";
 }
 
@@ -66,8 +80,21 @@ function resolveRange(key: DashboardRangeKey) {
   let prevStart: Date;
   let prevEnd: Date;
   let granularity: "minute" | "hour" | "day" = "day";
+  let label: string = key.startsWith("custom:")
+    ? "Custom"
+    : RANGE_LABELS[key as Exclude<DashboardRangeKey, `custom:${string}`>];
 
-  if (key === "1h") {
+  if (key.startsWith("custom:")) {
+    const [startRaw, endRaw] = key.slice(7).split(",");
+    start = new Date(startRaw);
+    end = new Date(endRaw);
+    const diffMs = Math.max(60_000, end.getTime() - start.getTime());
+    granularity = diffMs <= 48 * 3600000 ? "hour" : "day";
+    prevEnd = new Date(start.getTime() - 1);
+    prevStart = new Date(start.getTime() - diffMs);
+    const fmt = (d: Date) => d.toISOString().slice(0, 16).replace("T", " ");
+    label = `${fmt(start)} – ${fmt(end)}`;
+  } else if (key === "1h") {
     granularity = "minute";
     start = new Date(now.getTime() - 60 * 60 * 1000);
     prevEnd = new Date(start.getTime() - 1);
@@ -109,7 +136,7 @@ function resolveRange(key: DashboardRangeKey) {
 
   return {
     key,
-    label: RANGE_LABELS[key],
+    label,
     start,
     end,
     prevStart,
@@ -484,7 +511,7 @@ async function fetchGa4Analytics(range: ReturnType<typeof resolveRange>) {
 
   const endpoint = `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`;
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-  const timeDim = range.key === "24h" ? "dateHour" : "date";
+  const timeDim = range.granularity === "hour" ? "dateHour" : "date";
 
   const [sumRes, serRes, pageRes] = await Promise.all([
     fetch(endpoint, {
@@ -566,14 +593,32 @@ async function fetchGa4Analytics(range: ReturnType<typeof resolveRange>) {
       averageSessionSeconds: avgSec,
       bounceRate: bouncePct,
       conversions: 0,
-      daily: (serJson.rows ?? []).map((r: any) => {
-        const raw = r.dimensionValues?.[0]?.value ?? "";
-        return {
-          date: timeDim === "dateHour" && raw.length === 10 ? `${raw.slice(8, 10)}:00` : raw,
-          users: Number(r.metricValues?.[0]?.value ?? 0),
-          pageViews: Number(r.metricValues?.[1]?.value ?? 0),
-        };
-      }),
+      daily: (serJson.rows ?? [])
+        .map((r: any) => {
+          const raw = r.dimensionValues?.[0]?.value ?? "";
+          if (timeDim === "dateHour" && raw.length === 10) {
+            const rowDate = new Date(
+              Date.UTC(
+                Number(raw.slice(0, 4)),
+                Number(raw.slice(4, 6)) - 1,
+                Number(raw.slice(6, 8)),
+                Number(raw.slice(8, 10)),
+              ),
+            );
+            if (rowDate < range.start || rowDate > range.end) return null;
+            return {
+              date: `${raw.slice(8, 10)}:00`,
+              users: Number(r.metricValues?.[0]?.value ?? 0),
+              pageViews: Number(r.metricValues?.[1]?.value ?? 0),
+            };
+          }
+          return {
+            date: raw,
+            users: Number(r.metricValues?.[0]?.value ?? 0),
+            pageViews: Number(r.metricValues?.[1]?.value ?? 0),
+          };
+        })
+        .filter((r: any): r is { date: string; users: number; pageViews: number } => r !== null),
       pages: (pageJson.rows ?? []).map((r: any) => ({
         path: r.dimensionValues?.[0]?.value ?? "/",
         views: Number(r.metricValues?.[0]?.value ?? 0),
