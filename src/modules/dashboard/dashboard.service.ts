@@ -841,7 +841,11 @@ async function runPsi(siteUrl: string, strategy: "mobile" | "desktop") {
   if (!res.ok) return null;
   const json = (await res.json()) as any;
   const audits = json.lighthouseResult?.audits ?? {};
-  const field = json.loadingExperience?.metrics ?? {};
+  const urlField = json.loadingExperience?.metrics;
+  const field =
+    urlField && Object.keys(urlField).length > 0
+      ? urlField
+      : (json.originLoadingExperience?.metrics ?? {});
 
   return {
     performanceScore:
