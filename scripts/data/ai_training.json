@@ -188,6 +188,22 @@
       "always": false,
       "enabled": true,
       "createdBy": "Bharat Organic Expo (setup)"
+    },
+    {
+      "kind": "note",
+      "title": "What are the expo dates?",
+      "content": "Question: What are the expo dates?\nAlso asked as: Expo kab hai? | Event dates? | When is the expo?\nAnswer (English): Bharat Organic Expo 2027 will be held from 19–21 February 2027 at Bharat Mandapam (Pragati Maidan), New Delhi.\nAnswer (Hindi / Hinglish): Bharat Organic Expo 2027, 19–21 February 2027 ko Bharat Mandapam (Pragati Maidan), New Delhi mein hoga.",
+      "always": false,
+      "enabled": true,
+      "createdBy": "Vansh Chaudhary (Chatbot Manager)"
+    },
+    {
+      "kind": "note",
+      "title": "How do I book a stall?",
+      "content": "Question: How do I book a stall?\nAlso asked as: Stall kaise book karein? | Book a booth\nAnswer (English): You can book a stall from the Book a Stand page or ask our sales team for a quotation.\nAnswer (Hindi / Hinglish): Aap Book a Stand page se stall book kar sakte hain ya sales team se quotation le sakte hain.",
+      "always": false,
+      "enabled": true,
+      "createdBy": "Vansh Chaudhary (Chatbot Manager)"
     }
   ]
 }
