@@ -7,16 +7,35 @@ import asyncHandler from "../../utils/asyncHandler";
 import { ApiError } from "../../utils/ApiError";
 import { ApiResponse } from "../../utils/ApiResponse";
 import { env } from "../../config/env";
+import { getSettings as getTrainingSettings } from "../chat/chat.training";
+import { knowledgeFor } from "../chat/chat.preBooking";
+import type { WarningLines } from "../chat/chat.warnings";
+import { buildInstructions, withBotName } from "../chat/chat.prompt";
+import { fromCompletion, recordUsage } from "../chat/chat.usage";
 import {
   CONFIG_SECTIONS,
   askBot,
   clearLiveCache,
   extractFileText,
   extractWebText,
+  getBotContext,
   getConfigDoc,
+  getOpenAI,
   getPublicSettings,
   type ConfigSection,
 } from "./chatbot.service";
+import { askedQuestions, syncApprovedToKnowledge, topicOf } from "./chatbot.answers";
+import { aboutUs } from "./chatbot.relevance";
+import { logger } from "../../utils/logger";
+
+/** AI Training → Knowledge in step with the Q&A list just saved (its approved answers as notes); never fails the save */
+const keepKnowledge = async (answers: unknown, req: Request) => {
+  try {
+    await syncApprovedToKnowledge(answers, await adminName(req));
+  } catch (error: any) {
+    logger.warn(`Approved answers: AI Training → Knowledge not updated: ${error?.message}`);
+  }
+};
 
 /** Source as the admin panel lists it — the extracted text itself stays on the server */
 const sourceView = (s: any) => ({
@@ -50,10 +69,13 @@ export const getManager = asyncHandler(async (_req: Request, res: Response) => {
   const doc = await getConfigDoc();
   const draft = (doc.draft || {}) as Record<string, unknown>;
   const live = (doc.published || {}) as Record<string, unknown>;
-  const sources = await KnowledgeSource.countDocuments({ status: { $ne: "Published" } });
+  const [sources, answers] = await Promise.all([
+    KnowledgeSource.countDocuments({ status: { $ne: "Published" } }),
+    withAskedQuestions(draft.answers, doc.dismissedQuestions || []),
+  ]);
   res.status(200).json(
     ApiResponse.ok("Chatbot manager", {
-      draft,
+      draft: answers ? { ...draft, answers } : draft,
       pending: !!doc.pending || sources > 0,
       versions: versionList(doc.versions),
       // Unpublished edits per area, for the Publish popup
@@ -68,6 +90,45 @@ export const getManager = asyncHandler(async (_req: Request, res: Response) => {
     })
   );
 });
+
+/* The Q&A list with the questions visitors asked that the AI answered itself (askedQuestions), after the team's
+   entries: "Needs Review", the AI's answer to start from (in English or Hindi as it was given), `key` marking them. They
+   are not saved here: the Q&A tab saves its whole list once the team changes anything, so they become the team's own
+   entries then (known by their question, phrases and `key`, however the team rewords them). One the team deletes is set
+   aside by the tab (dismissReview); one that leaves the draft any other way (a version restored) is offered again.
+   Undefined while the Q&A has never been saved (the tab saves its starting answers). */
+const withAskedQuestions = async (answers: unknown, dismissed: string[]) => {
+  if (!Array.isArray(answers)) return undefined;
+  const saved = answers as { id?: number; question?: string; phrases?: string[]; key?: string; status?: string }[];
+  const known = saved.flatMap((a) => [a?.question || "", ...(a?.phrases || []), typeof a?.key === "string" ? a.key : ""]);
+  const found = await askedQuestions(known, dismissed).catch(() => []);
+  /* Only questions about Bharat Organic Expo and its subjects (chatbot.relevance): small talk, fragments of speech, a job,
+     complaints about the bot are left out — also those added earlier and still untouched ("Needs Review" with their
+     `key`), which go when the tab next saves its list. The team's own entries always stay. */
+  const added = (a: (typeof saved)[number]) => a?.status === "Needs Review" && typeof a?.key === "string";
+  const ours = await aboutUs([...found.map((q) => q.question), ...saved.filter(added).map((a) => a.question || "")]).catch(() => null);
+  const isOurs = (question = "") => !ours || ours.has(question.trim().toLowerCase().replace(/\s+/g, " "));
+  const list = saved.filter((a) => !added(a) || isOurs(a.question));
+  const asked = found.filter((q) => isOurs(q.question));
+  if (!asked.length) return list;
+  let id = Math.max(0, ...list.map((a) => Number(a?.id) || 0));
+  return [
+    ...list,
+    ...asked.map((q) => ({
+      id: ++id,
+      question: q.question,
+      topic: topicOf(q.question),
+      status: "Needs Review",
+      // The same question asked in other words
+      phrases: [...new Set(q.similar)].filter((s) => s !== q.question).slice(0, 10),
+      // The AI's own words, to check and correct before approving
+      answer: /[ऀ-෿]/.test(q.reply) || !/^[\p{Script=Latin}\p{N}\p{P}\p{S}\s]+$/u.test(q.reply) ? { en: "", hi: q.reply } : { en: q.reply, hi: "" },
+      nextAction: "None",
+      nextTarget: "—",
+      key: q.key,
+    })),
+  ];
+};
 
 /** Newest first, without the snapshots */
 const versionList = (versions: any[] = []) =>
@@ -103,6 +164,7 @@ export const restoreVersion = asyncHandler(async (req: Request, res: Response) =
   doc.markModified("draft");
   doc.pending = true;
   await doc.save();
+  await keepKnowledge((doc.draft as Record<string, unknown> | undefined)?.answers, req);
   res.status(200).json(ApiResponse.ok("Restored to draft", { draft: doc.draft, pending: true }));
 });
 
@@ -117,6 +179,7 @@ export const saveDraftSection = asyncHandler(async (req: Request, res: Response)
   doc.markModified("draft");
   doc.pending = true;
   await doc.save();
+  if (section === "answers") await keepKnowledge(req.body.data, req);
   res.status(200).json(ApiResponse.ok("Draft saved", { pending: true }));
 });
 
@@ -312,6 +375,63 @@ export const testBot = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
+/* Writing an answer for the team to approve (Questions & Answers → a question → "Regenerate with AI"): not a chat reply,
+   but the words every visitor asking it will get, in English and in Hindi */
+const ANSWER_WRITING = `WRITING AN APPROVED ANSWER (not a chat reply). The Bharat Organic Expo team is writing the answer it will approve for this
+question; it will be given as written to every visitor who asks it, typed or spoken in a call. So:
+- Answer the question itself, completely and correctly, in two to four short sentences, only with facts from the knowledge
+  above (services, packages, prices, cities, timings, festival dates): never make up a price, a date, a policy or a promise.
+- No greeting, no visitor's name, no "ji" for them, no question back (unless the answer is to ask for one detail), and no
+  markers like [[...]].
+- Warm and respectful, as in the rules above; add the helpline or a page link only where it really helps.
+- If the knowledge doesn't answer it, say plainly what Bharat Organic Expo can do and that the team will confirm the rest, with
+  the helpline, and set "found" to false.
+- Write it twice: "en" in English, and "hi" in natural spoken Hindi in Devanagari (service and package names may stay as
+  they are).
+Reply only with JSON: {"en": "...", "hi": "...", "found": true}`;
+
+const MARKERS_IN_TEXT = /\[\[[^\]\n]*\]\]/g;
+
+// POST /api/admin/chatbot/answers/draft { question, phrases?, id? } — an answer written by the AI from the draft knowledge,
+// to check, change and approve (nothing is saved here). `id`: the answer being rewritten, left out of what the AI is
+// given, so it writes it afresh instead of repeating it
+export const draftAnswer = asyncHandler(async (req: Request, res: Response) => {
+  const question = String(req.body.question || "").trim().slice(0, 300);
+  if (!question) throw ApiError.badRequest("Write the question first");
+  const phrases: string[] = Array.isArray(req.body.phrases)
+    ? req.body.phrases.map((p: unknown) => String(p ?? "").trim().slice(0, 150)).filter(Boolean).slice(0, 10)
+    : [];
+  const id = Number(req.body.id);
+  const client = getOpenAI();
+  if (!client) throw new ApiError(503, "OPENAI_API_KEY is not configured on the server.");
+  // (a question about pre-booking: drafted from the Pre-Booking Master, chat.preBooking)
+  const [{ ctx }, training] = await Promise.all([getBotContext("draft"), knowledgeFor([question, ...phrases].join("\n"))]);
+  const answers = (ctx.answers || []).filter((a) => !Number.isFinite(id) || a.id !== id);
+  try {
+    const response = await client.chat.completions.create(
+      {
+        model: env.OPENAI_MODEL,
+        messages: [
+          { role: "system", content: `${buildInstructions(undefined, { ...ctx, answers, training })}\n\n${ANSWER_WRITING}` },
+          { role: "user", content: `Question: ${question}${phrases.length ? `\nAlso asked as: ${phrases.join(" | ")}` : ""}` },
+        ],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 1200,
+      },
+      { timeout: 45000 }
+    );
+    recordUsage(null, fromCompletion(env.OPENAI_MODEL, response.usage));
+    const written = JSON.parse(response.choices[0]?.message?.content || "{}") as { en?: unknown; hi?: unknown; found?: unknown };
+    const clean = (text: unknown) => String(text ?? "").replace(MARKERS_IN_TEXT, "").replace(/\s+\n/g, "\n").trim().slice(0, 1000);
+    const en = clean(written.en);
+    const hi = clean(written.hi);
+    if (!en && !hi) throw new Error("The AI wrote no answer. Please try again.");
+    res.status(200).json(ApiResponse.ok("Answer written", { en, hi, found: written.found !== false }));
+  } catch (error: any) {
+    throw new ApiError(502, error?.message || "The AI could not write an answer. Please try again.");
+  }
+});
+
 // GET /api/admin/chatbot/review — questions the bot could not answer, most asked first
 export const getReviewQueue = asyncHandler(async (_req: Request, res: Response) => {
   const doc = await getConfigDoc();
@@ -362,5 +482,21 @@ export const dismissReview = asyncHandler(async (req: Request, res: Response) =>
 // GET /api/chat/config — published name, greetings and on/off for the website chat
 export const getPublicChatConfig = asyncHandler(async (_req: Request, res: Response) => {
   res.setHeader("Cache-Control", "public, max-age=60");
-  res.status(200).json(ApiResponse.ok("Chat config", await getPublicSettings()));
+  // The greeting saved in AI Training (only once the team has saved one)
+  const [publicSettings, training] = await Promise.all([getPublicSettings(), getTrainingSettings().catch(() => null)]);
+  const names = { en: publicSettings.name, hi: publicSettings.nameHi };
+  const own = (text: string) => withBotName(text, names);
+  const greeting = training?.saved.greeting
+    ? {
+        en: { title: own(training.greeting.en.title), chat: own(training.greeting.en.chat), again: own(training.greeting.en.again) },
+        hi: { title: own(training.greeting.hi.title), chat: own(training.greeting.hi.chat), again: own(training.greeting.hi.again) },
+      }
+    : null;
+  // The number the chat itself gives out ("call our helpline …"): the first phone in AI Training → Contact details
+  const helpline = String(training?.contact?.phones?.[0] || "").replace(/\s*\(.*\)\s*$/, "").trim() || undefined;
+  // The warning lines the website's own filter says (AI Training → Warning messages, else the built-in ones; {name} = the
+  // visitor's name). Only the words: the website and the server still count the warnings and block the chat.
+  const site = (lines: WarningLines) => ({ first: lines.first, second: lines.second, third: lines.third, blocked: lines.blocked, blockedForever: lines.blockedForever });
+  const warnings = training?.warnings ? { en: site(training.warnings.en), hi: site(training.warnings.hi) } : undefined;
+  res.status(200).json(ApiResponse.ok("Chat config", { ...publicSettings, greeting, helpline, warnings }));
 });

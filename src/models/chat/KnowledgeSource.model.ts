@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * Text Organic Mitra answers from, added in the Chatbot Manager's "AI Knowledge" tab:
+ * Text Organic Mitra (the website chatbot) answers from, added in the Chatbot Manager's "AI Knowledge" tab:
  * a website page (fetched), a document (PDF / DOCX / TXT, extracted) or text typed by the team.
  * "Published" sources are used on the website; "Draft" / "Update pending" only in admin tests.
  */

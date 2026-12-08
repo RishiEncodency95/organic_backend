@@ -18,7 +18,9 @@
     "careers:send-emails": "tsx scripts/send_career_emails.ts",
     "worker:analyzer": "tsx src/modules/competitor-analyzer/worker.ts",
     "worker:analyzer:production": "node dist/src/modules/competitor-analyzer/worker.js",
-    "test:analyzer": "vitest run tests/competitor-analyzer"
+    "test:analyzer": "vitest run tests/competitor-analyzer",
+    "seed:emotions": "tsx scripts/seed_emotions_from_voyage.ts",
+    "sync:ai-training": "tsx scripts/sync_ai_training.ts"
   },
   "repository": {
     "type": "git",
@@ -52,6 +54,7 @@
     "mammoth": "^1.12.3",
     "mongoose": "^9.9.5",
     "morgan": "^1.12.0",
+    "mpg123-decoder": "^1.0.3",
     "multer": "^2.3.0",
     "nodemailer": "^10.0.10",
     "openai": "^6.49.0",
@@ -64,6 +67,7 @@
     "swagger-ui-express": "^5.0.1",
     "winston": "^3.19.0",
     "word-extractor": "^1.0.4",
+    "ws": "^8.23.1",
     "xlsx": "^0.18.5",
     "zod": "^4.5.4"
   },
@@ -82,6 +86,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/speakeasy": "^2.0.10",
     "@types/swagger-ui-express": "^4.1.8",
+    "@types/ws": "^8.18.2",
     "mongodb-memory-server": "^11.3.0",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
