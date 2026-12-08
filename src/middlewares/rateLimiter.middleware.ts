@@ -139,3 +139,47 @@ export const publicSeoReadLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+// Organic Mitra's voice: replies read out (text-to-speech) and the visitor's recordings turned into text
+export const chatVoiceLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 80,
+  message: new ApiError(429, "Too many voice requests. Please wait a few minutes."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const chatTranscribeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: new ApiError(429, "Too many recordings. Please wait a few minutes or type your message."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Spoken calls: opening one, and everything sent during it (turns, tools)
+export const chatCallLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  message: new ApiError(429, "Too many calls. Please wait a few minutes or type your message."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+export const chatDuringCallLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  message: new ApiError(429, "Too many requests during the call."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// The chat window asks every few seconds whether the team wrote (live chat)
+export const chatUpdatesLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: new ApiError(429, "Too many requests."),
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+

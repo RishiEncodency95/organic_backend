@@ -3,7 +3,9 @@ import mammoth from "mammoth";
 import ChatbotConfig from "../../models/chat/ChatbotConfig.model";
 import KnowledgeSource from "../../models/chat/KnowledgeSource.model";
 import { env } from "../../config/env";
-import { buildInstructions, NO_ANSWER_MARKER, type BotContext } from "../chat/chat.prompt";
+import { BOT_NAME, BOT_NAME_HI, buildInstructions, GENERAL_MARKER, NO_ANSWER_MARKER, withBotName, type BotContext, type BotNames } from "../chat/chat.prompt";
+import { callLimits, chatBackgroundOf, holdMinutesOf, setSiteSettings, type SiteSettings } from "./chatbot.runtime";
+export { DEFAULT_HOLD_MINUTES, holdMinutesOf, type SiteSettings } from "./chatbot.runtime";
 // pdf-parse has no type definitions (same import as the Udyam extraction service)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const pdfParse = require("pdf-parse");
@@ -12,7 +14,7 @@ const pdfParse = require("pdf-parse");
 export const CONFIG_SECTIONS = ["buttons", "answers", "forms", "rules", "settings"] as const;
 export type ConfigSection = (typeof CONFIG_SECTIONS)[number];
 
-type ManagerAnswer = { question?: string; status?: string; phrases?: string[]; answer?: { en?: string; hi?: string } };
+type ManagerAnswer = { id?: number; question?: string; status?: string; phrases?: string[]; answer?: { en?: string; hi?: string } };
 type ManagerSettings = {
   identity?: { name?: string; subtitle?: string; launcher?: string; avatar?: string };
   enabled?: boolean;
@@ -36,20 +38,31 @@ export const getOpenAI = (): OpenAI | null => {
 export const getConfigDoc = async () =>
   ChatbotConfig.findOneAndUpdate({ key: "main" }, { $setOnInsert: { key: "main" } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
 
+/** The chatbot's name in English and in Devanagari (admin → Chatbot Settings; "Organic Mitra" / "ऑर्गेनिक मित्र" until set) */
+export const botNamesOf = (settings: ManagerSettings, site?: SiteSettings): Required<BotNames> => {
+  const en = settings.identity?.name?.trim() || BOT_NAME;
+  return { en, hi: site?.nameHi?.trim() || (en === BOT_NAME ? BOT_NAME_HI : en) };
+};
+export const getBotNames = async () => {
+  const { settings, site } = await getBotContext("live");
+  return botNamesOf(settings, site);
+};
+
 // The website asks for the live context on every message — cache it briefly
-let liveCache: { at: number; ctx: BotContext; settings: ManagerSettings; data: ConfigData } | null = null;
+let liveCache: { at: number; ctx: BotContext; settings: ManagerSettings; data: ConfigData; site: SiteSettings } | null = null;
 const LIVE_CACHE_MS = 30_000;
 export const clearLiveCache = () => {
   liveCache = null;
 };
 
-const toContext = (data: ConfigData, sources: { name: string; topic?: string; content: string }[]): BotContext => {
+const toContext = (data: ConfigData, sources: { name: string; topic?: string; content: string }[], site: SiteSettings = {}): BotContext => {
   const settings = (data.settings || {}) as ManagerSettings;
   const answers = ((data.answers as ManagerAnswer[]) || [])
     .filter((a) => a.status === "Approved" && a.question?.trim() && (a.answer?.en?.trim() || a.answer?.hi?.trim()))
-    .map((a) => ({ question: a.question!.trim(), phrases: a.phrases, en: a.answer?.en?.trim(), hi: a.answer?.hi?.trim() }));
+    .map((a) => ({ id: a.id, question: a.question!.trim(), phrases: a.phrases, en: a.answer?.en?.trim(), hi: a.answer?.hi?.trim() }));
   return {
     botName: settings.identity?.name,
+    botNameHi: botNamesOf(settings, site).hi,
     unknownAnswer: { en: settings.messages?.en?.unknownAnswer, hi: settings.messages?.hi?.unknownAnswer },
     answers,
     sources: sources.filter((s) => s.content.trim()),
@@ -57,7 +70,7 @@ const toContext = (data: ConfigData, sources: { name: string; topic?: string; co
 };
 
 /** What the bot knows: "live" = published (website), "draft" = everything being edited (admin tests) */
-export const getBotContext = async (mode: "live" | "draft" = "live"): Promise<{ ctx: BotContext; settings: ManagerSettings; data: ConfigData }> => {
+export const getBotContext = async (mode: "live" | "draft" = "live"): Promise<{ ctx: BotContext; settings: ManagerSettings; data: ConfigData; site: SiteSettings }> => {
   if (mode === "live" && liveCache && Date.now() - liveCache.at < LIVE_CACHE_MS) return liveCache;
   const doc = await getConfigDoc();
   const data = ((mode === "live" ? doc.published : doc.draft) || {}) as ConfigData;
@@ -71,7 +84,10 @@ export const getBotContext = async (mode: "live" | "draft" = "live"): Promise<{ 
     topic: s.topic,
     content: (mode === "draft" && s.pendingContent ? s.pendingContent : s.content) || "",
   }));
-  const result = { ctx: toContext(data, sources), settings: (data.settings || {}) as ManagerSettings, data };
+  const site = (doc.site || {}) as SiteSettings;
+  // The voice and call code reads the settings from memory: kept up to date here too
+  setSiteSettings(site);
+  const result = { ctx: toContext(data, sources, site), settings: (data.settings || {}) as ManagerSettings, data, site };
   if (mode === "live") liveCache = { at: Date.now(), ...result };
   return result;
 };
@@ -140,21 +156,39 @@ const publicForms = (raw: unknown) => {
 
 /** Published Manager sections and settings (cached with the live bot context) */
 const getLiveData = async () => {
-  const { settings, data } = await getBotContext("live");
-  return { settings, data };
+  const { settings, data, site } = await getBotContext("live");
+  return { settings, data, site };
 };
 
 /** Published settings the website chat needs (name, avatar, greetings, menu buttons, forms, on/off) */
 export const getPublicSettings = async () => {
-  const { settings, data } = await getLiveData();
+  const { settings, data, site } = await getLiveData();
   return {
     enabled: settings.enabled !== false,
+    // A call on hold ends after this many minutes (admin → Chatbot Settings)
+    holdMinutes: holdMinutesOf(site),
+    // A call nobody talks in ends after this long (admin → Chatbot Settings)
+    callIdleSeconds: callLimits().idleSeconds,
+    // Nobody talking for this long puts the call on hold (0 = never by itself; admin → Chatbot Settings)
+    callHoldAfterSeconds: callLimits().holdAfterSeconds,
+    // The chat window's background: the ghat artwork, or plain white (admin → Chatbot Settings)
+    background: chatBackgroundOf(site),
     name: settings.identity?.name || "",
+    // The name in Devanagari, for the chat's Hindi lines ("ऑर्गेनिक मित्र से बात कीजिए")
+    nameHi: botNamesOf(settings, site).hi,
     subtitle: settings.identity?.subtitle || "",
     launcher: settings.identity?.launcher || "",
     avatar: /^https?:\/\//.test(settings.identity?.avatar || "") ? settings.identity!.avatar : "",
     defaultLanguage: settings.defaultLang || "",
-    messages: settings.messages || null,
+    // The Manager's welcome / closing lines, with the chatbot's own name in them
+    messages: settings.messages
+      ? Object.fromEntries(
+          Object.entries(settings.messages).map(([lang, lines]) => [
+            lang,
+            Object.fromEntries(Object.entries(lines || {}).map(([k, v]) => [k, typeof v === "string" ? withBotName(v, botNamesOf(settings, site)) : v])),
+          ])
+        )
+      : null,
     outsideHours: settings.team?.outside || "",
     buttons: publicButtons(data.buttons),
     forms: publicForms(data.forms),
@@ -174,7 +208,7 @@ const ROUTED_FORM: Record<string, string> = { "stall-quotation": "Quotation Requ
 
 /**
  * Team, priority and first follow-up time for a chat request, from the published
- * Forms & Routing settings (Sales Team / High / 30 minutes when nothing is published).
+ * Forms & Routing settings (Family Support Team / High / 30 minutes when nothing is published).
  */
 export const routingFor = async (requestType: string) => {
   const { data } = await getLiveData();
@@ -183,7 +217,7 @@ export const routingFor = async (requestType: string) => {
   const priority = routing.priority === "Urgent" ? "High" : ["High", "Medium", "Low"].includes(String(routing.priority)) ? String(routing.priority) : "High";
   return {
     form: ROUTED_FORM[requestType] || "Chat request",
-    team: routing.team || "Sales Team",
+    team: routing.team || "Family Support Team",
     priority,
     target: routing.target || "30 minutes",
     followUpAt: new Date(Date.now() + targetMs(routing.target || "30 minutes")),
@@ -222,7 +256,7 @@ const isPrivateHost = (host: string) =>
 const fetchPage = async (url: string) => {
   if (isPrivateHost(new URL(url).hostname)) throw new Error("Internal network addresses cannot be imported.");
   const res = await fetch(url, {
-    headers: { "User-Agent": "OrganicMitraBot/1.0 (+https://bharatorganicexpo.com)" },
+    headers: { "User-Agent": "MokshaSarthiBot/1.0 (+https://bharatorganicexpo.com)" },
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`The page returned HTTP ${res.status}.`);
@@ -297,5 +331,5 @@ export const askBot = async (opts: {
   });
   const raw = response.output_text || "";
   const found = !raw.includes(NO_ANSWER_MARKER);
-  return { text: raw.split(NO_ANSWER_MARKER).join("").trim(), found };
+  return { text: raw.split(NO_ANSWER_MARKER).join("").split(GENERAL_MARKER).join("").replace(/\[\[NAME:[^\]\n]*\]\]/g, "").trim(), found };
 };

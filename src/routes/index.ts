@@ -55,6 +55,8 @@ import buyerConfigRouter from "../modules/dropdowns/buyerConfig.routes";
 import systemServicesRouter from "../modules/systemServices/systemServices.routes";
 import chatRouter from "../modules/chat/chat.routes";
 import chatbotRouter from "../modules/chatbot/chatbot.routes";
+import callingRouter from "../modules/calling/calling.routes";
+import messageTemplatesRouter from "../modules/messageTemplates/messageTemplates.routes";
 import { lazyInfraRouter } from "../modules/infrastructure/infra.permissions";
 
 const router = Router();
@@ -75,6 +77,7 @@ router.use("/infrastructure", lazyInfraRouter(() => import("../modules/infrastru
 router.use("/system-services", systemServicesRouter);
 router.use("/", chatRouter);
 router.use("/", chatbotRouter);
+router.use("/", callingRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/analytics", publicAnalyticsRouter);
 router.use("/website/analytics", publicAnalyticsRouter);
@@ -144,6 +147,8 @@ router.use("/exhibitor-registrations", exhibitorAdminRouter);
 router.use("/verify", verifyRouter);
 router.use("/website/verify", verifyRouter);
 router.use("/admin/competitor-analyzer", competitorAnalyzerRouter);
+// The chatbot's and AI Calling's WhatsApp messages, edited in admin → AI Chatbot → WhatsApp Templates
+router.use("/admin/message-templates", messageTemplatesRouter);
 router.use("/public/competitor-reports", competitorPublicRouter);
 
 router.use('/competitor-analyzer', analyzerRouter);

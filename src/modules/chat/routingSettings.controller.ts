@@ -107,7 +107,7 @@ export const saveRoutingSettings = asyncHandler(async (req: Request, res: Respon
   const settings = await EnquiryRouting.findOneAndUpdate(
     { key: "default" },
     { $set: { rules, unmatched: text(body.unmatched, 80) || "General Support", alerts, updatedBy: admin?.name || admin?.email || "Admin" } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   ).lean();
   res.status(200).json(ApiResponse.ok("Notification settings saved", settings));
 });

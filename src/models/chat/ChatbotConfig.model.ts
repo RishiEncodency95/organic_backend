@@ -27,6 +27,8 @@ const chatbotConfigSchema = new Schema(
     versions: { type: [versionSchema], default: [] },
     // Unanswered questions an admin dismissed from the Review Queue (lower-cased)
     dismissedQuestions: { type: [String], default: [] },
+    // Admin → Chatbot Settings: live at once, without the Manager's publish (holdMinutes: a call on hold ends after it)
+    site: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true, minimize: false }
 );

@@ -37,6 +37,9 @@ export const chatLeadSchema = z.object({
 });
 
 // The name a visitor types when the chat asks "May I know your name?"
+// POST /chat/resume: this browser's conversation, by its session id only
+export const chatResumeSchema = z.object({ body: z.object({ sessionId }) });
+
 export const chatStartSchema = z.object({
   body: z.object({
     sessionId,
@@ -47,6 +50,8 @@ export const chatStartSchema = z.object({
       .min(2, "Please type your name")
       .max(40, "Name is too long")
       .regex(/^\p{L}[\p{L}\p{M} .'-]*$/u, "Name can only contain letters"),
+    // How the visitor confirmed they like to be addressed ("Vijay" for "Vijay ji"); empty when not confirmed
+    salutation: z.union([z.literal(""), z.string().trim().max(40).regex(/^\p{L}[\p{L}\p{M} .'-]*$/u, "Name can only contain letters")]).optional(),
   }),
 });
 
@@ -95,4 +100,14 @@ export const chatTrackSchema = z.object({
       feedback: z.enum(["yes", "no"]).optional(),
     })
     .refine((b) => b.messages?.length || b.feedback, "Nothing to save"),
+});
+
+// A reply to read out in Organic Mitra's voice / the website's abuse report
+export const chatSpeakSchema = z.object({
+  body: z.object({ text: z.string().trim().min(1, "Nothing to read out").max(1500, "Text is too long") }),
+});
+
+export const chatAbuseSchema = z.object({
+  // message: sent only when the website's check finds it sexual or obscene (the chat closes at once)
+  body: z.object({ sessionId: z.string().trim().max(100).optional(), message: z.string().trim().max(1000).optional() }),
 });

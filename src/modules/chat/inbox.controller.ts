@@ -31,7 +31,7 @@ const date = (value: unknown, field: string) => {
   return d;
 };
 
-const adminName = async (req: Request) => {
+export const adminName = async (req: Request) => {
   const id = req.user?.id;
   const admin = id && isValidObjectId(id) ? await Admin.findById(id).select("name email").lean<any>() : null;
   return admin?.name || admin?.email || "Admin";
