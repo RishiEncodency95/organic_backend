@@ -112,21 +112,21 @@ const v = (name: string, label: string, sample: string): TemplateVariable => ({ 
 const CHAT_VARS = [
   v("name", "Visitor's name", "Vijay Sharma"),
   v("phone", "Visitor's phone", "+91 98765 43210"),
-  v("enquiry", "What they asked for", "Cremation service – callback request"),
-  v("page_url", "Page they were on", "https://bharatorganicexpo.com/services"),
+  v("enquiry", "What they asked for", "Stall booking (organic food) – callback request"),
+  v("page_url", "Page they were on", "https://bharatorganicexpo.com/registration/book-a-stand"),
 ];
 
 // values in the order of the approved chatbot templates: {{1}} name, {{2}} mobile, {{3}} enquiry (admin: {{4}} page)
 const CHAT_VISITOR_BODY = `Namo Gange Namaskar, {{name}} ji
 
-Bharat Organic Expo से जुड़ने के लिए धन्यवाद। हमारे Organic Mitra जल्द ही आपको {{phone}} पर call करेंगे।
+Bharat Organic Expo से जुड़ने के लिए धन्यवाद। हमारी expo team जल्द ही आपको {{phone}} पर call करेगी।
 
 आपकी enquiry: {{enquiry}}
 
-तुरंत सहायता के लिए 24×7 helpline: +91 96549 00525
+तुरंत सहायता के लिए helpline: +91 96549 00525
 Website: www.bharatorganicexpo.com
 
-Namo Gange Namaste
+Namo Gange Namaskar
 Team Bharat Organic Expo`;
 
 const CHAT_ADMIN_BODY = `New Chatbot Enquiry
@@ -160,7 +160,7 @@ const VISITOR_SIGNOFF = `*{{bot_name}}*
 /** The sign-off's words in the visitor's language (whatsappLayout.visitorText: role, callLabel, whatsappLabel) */
 const SIGNOFF_VARS = [
   v("signature_role", "Under the name (visitor's language)", "AI Assistant, Bharat Organic Expo"),
-  v("call_label", "Call link label (visitor's language)", "Call Organic Mitra"),
+  v("call_label", "Call link label (visitor's language)", "Call our helpline"),
   v("whatsapp_label", "WhatsApp link label (visitor's language)", "Message us on WhatsApp"),
 ];
 
@@ -205,7 +205,7 @@ const VISITOR_LANG_VARS = [
 const CHAT_OPUS_VARS = [
   ...VISITOR_LANG_VARS,
   ...SIGNOFF_VARS,
-  v("enquiry_text", "What happens with the enquiry (visitor's language)", "आपकी पूछताछ हमें मिल गई है। हमारे ऑर्गेनिक मित्र जल्द ही आपको +91 98765 43210 पर कॉल करेंगे।"),
+  v("enquiry_text", "What happens with the enquiry (visitor's language)", "आपकी पूछताछ हमें मिल गई है। हमारी एक्सपो टीम जल्द ही आपको +91 98765 43210 पर कॉल करेगी।"),
   v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
   v("recipient", "The team member greeted (their name, else Team)", "Vijay Ji"),
   v("received_at", "When the enquiry came", "1 December 2026 at 10:21 AM IST"),
@@ -254,9 +254,9 @@ const CALLBACK_VARS = [
   v("verified", "Number check", "Verified ✓ (WhatsApp OTP)"),
   v("callback_time", "When to call", "Tomorrow 10 AM (Sun, 15 Nov, 10:00 am)"),
   v("language", "Language to speak in", "Hindi"),
-  v("reason", "What the call is about", "Cremation (antim sanskar) in Ghaziabad – package cost"),
-  v("summary", "Summary of the conversation", "Father passed away at Max Vaishali. Family wants the cremation in Ghaziabad and asked about Shraddha Sewa and its cost."),
-  v("page_url", "Page they were on", "https://bharatorganicexpo.com/services"),
+  v("reason", "What the call is about", "Stall booking – organic spices, 9 sq m shell scheme"),
+  v("summary", "Summary of the conversation", "Organic spices company from Jaipur wants a 9 sq m shell scheme stall at Bharat Organic Expo 2027 and asked about the rate and MSME support."),
+  v("page_url", "Page they were on", "https://bharatorganicexpo.com/registration/book-a-stand"),
   v("requested_at", "When they asked for the call", "Sat, 14 Nov, 9:15 pm"),
   v("crm_link", "Link to the chat in the admin", "https://admin.bharatorganicexpo.com/chatbot/conversations?id=6720f1c2a9b8"),
   v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
@@ -273,13 +273,13 @@ Bharat Organic Expo से जुड़ने के लिए धन्यव�
 🗣️ भाषा: {{language}}
 📌 विषय: {{reason}}
 
-हमारे Organic Mitra आपके बताए समय पर, आपकी चुनी हुई भाषा में आपसे संपर्क करने का प्रयास करेंगे।
+हमारी expo team आपके बताए समय पर, आपकी चुनी हुई भाषा में आपसे संपर्क करेगी। इस अनुरोध से अभी कोई stall booking या registration confirm नहीं हुआ है।
 
-तुरंत सहायता के लिए 24×7 Helpline (Call / WhatsApp):
+सहायता के लिए Helpline (Call / WhatsApp, सोम–शनि, सुबह 9 – शाम 6):
 *+91 96549 00525*
 🌐 www.bharatorganicexpo.com
 
-Namo Gange Namaste 🙏
+Namo Gange Namaskar 🙏
 *Team Bharat Organic Expo*`;
 
 const CALLBACK_ADMIN_BODY = `🔔 *New Callback Request*
@@ -399,7 +399,7 @@ A visitor has asked for a callback on the website chatbot ({{bot_name}}). Here a
 2. *If the slot does not suit them* — Message them on WhatsApp.
 3. *After the call* — Update the conversation and the follow-up status in the CRM.
 
-No service booking has been confirmed.
+Nothing is booked yet: no stall booking or registration has been confirmed.
 
 *Requested* — {{requested_at}}
 *Page* — {{page_url}}
@@ -413,7 +413,7 @@ ${TEAM_FOOTER}`;
 const CALLBACK_OPUS_VARS = [
   ...VISITOR_LANG_VARS,
   ...SIGNOFF_VARS,
-  v("call_now_label", "Urgent: call link label (visitor's language)", "Call Organic Mitra Now"),
+  v("call_now_label", "Urgent: call link label (visitor's language)", "Call our helpline now"),
   v("greeting", "Greeting (with their first name when known)", "Namo Gange Namaskar, Anil Ji"),
   v("recipient", "The team member greeted (their name, else Team)", "Vijay Ji"),
   v("urgent_banner", "Red label for an urgent callback (admin; empty otherwise)", "🚨 *URGENT CALLBACK REQUEST* — please call right away"),
@@ -424,9 +424,9 @@ const CALLBACK_OPUS_VARS = [
   v("address_line", "Address line (from the conversation; empty when not known)", "*Address* — Indirapuram, Ghaziabad"),
   v("visitor_whatsapp", "WhatsApp link to the visitor", "https://wa.me/919810247319"),
   v("received_line", "Request received (visitor's language)", "We have received your callback request. Here are the details you shared with us."),
-  v("next_line", "What happens next (visitor's language)", "Our team will try to reach you at your preferred time on the number above. No service booking has been confirmed."),
-  v("change_line", "How to change details (visitor's language)", "Use “Message us on WhatsApp” to contact our team. If you need arrangements urgently, please call Organic Mitra."),
-  v("urgent_line", "Urgent: call now (visitor's language)", "*Need help now? Call Organic Mitra directly.* Please don’t wait for a callback or a WhatsApp reply."),
+  v("next_line", "What happens next (visitor's language)", "Our expo team will call you at your preferred time on the number above. No stall booking or registration has been confirmed by this request."),
+  v("change_line", "How to change details (visitor's language)", "To change the time or your details, tap “Message us on WhatsApp” below. To talk sooner, call our helpline +91 96549 00525 (Mon–Sat, 9 AM – 6 PM)."),
+  v("urgent_line", "Urgent: call now (visitor's language)", "*Need to talk now? Call our helpline +91 96549 00525 directly.* Please don’t wait for a callback or a WhatsApp reply."),
   v("update_line", "Urgent: how to update details (visitor's language)", "To update your address or contact number, select “Message us on WhatsApp”."),
 ];
 
@@ -440,7 +440,7 @@ const chatCallbackVisitorUrgent: WhatsAppTemplateDef = {
   group: "Chatbot",
   channel: "whatsapp",
   trigger:
-    "Sent to the visitor instead of the usual callback message when the callback is urgent (an accident, an injury, a death just now, or a call wanted right now): with the number to call Organic Mitra at once",
+    "Sent to the visitor instead of the usual callback message when the callback is urgent (a call wanted right now): with the helpline number to call at once",
   live: true,
   variables: CALLBACK_VARS,
   campaignEnv: "AISENSY_CAMPAIGN_CALLBACK_USER_URGENT",
@@ -511,7 +511,7 @@ const PACKAGE_OPUS_VARS = [
     "The three rates and how to get the written quotation (visitor's language)",
     "• Samman Sewa — ₹29,999\n• Shraddha Sewa — ₹69,999\n• Moksha Sankalp Sewa — ₹1,49,999\nThese are reference rates. The total for your city and chosen services comes in the team's written quotation: tap “Message us on WhatsApp” below and tell us the package name and your city."
   ),
-  v("urgent_line", "If it is needed right away (visitor's language)", "If you need arrangements right away, *call Organic Mitra.*"),
+  v("urgent_line", "If it is needed right away (visitor's language)", "To talk right away, *call our helpline +91 96549 00525.*"),
   v("footer", "Automated-message note (visitor's language)", "This is an automated update from Organic Mitra. *Please do not reply to this message directly.*"),
   ...SIGNOFF_VARS,
 ];
@@ -645,7 +645,7 @@ const CALL_CUSTOMER_VARS = [
   v("Name", "Caller's name", "Vijay Sharma"),
   v("Call_Date", "When the call was", "17 Nov 2026, 11:42 AM"),
   v("Duration", "How long they talked", "3 min 16 sec"),
-  v("Customer_Note", "What was talked about and what happens next (in the caller's language)", "आपने अस्थि विसर्जन की व्यवस्था के बारे में पूछा। हमारी टीम आपको हरिद्वार पैकेज की पूरी जानकारी भेजेगी।"),
+  v("Customer_Note", "What was talked about and what happens next (in the caller's language)", "आपने भारत ऑर्गेनिक एक्सपो में स्टॉल बुक करने के बारे में पूछा। हमारी टीम आपको हरिद्वार पैकेज की पूरी जानकारी भेजेगी।"),
   v("Callback_Note", "Call back (in the caller's language)", "हमारी टीम आपको कल सुबह 10 बजे कॉल करेगी"),
   v("Agent_Name", "The agent who took the call", "Organic Mitra"),
 ];
@@ -678,11 +678,11 @@ Bharat Organic Expo से बात करने के लिए धन्य�
 
 📞 {{Callback_Note}}
 
-तुरंत सहायता के लिए 24×7 Helpline (Call / WhatsApp):
+सहायता के लिए Helpline (Call / WhatsApp, सोम–शनि, सुबह 9 – शाम 6):
 *+91 96549 00525*
 🌐 www.bharatorganicexpo.com
 
-Namo Gange Namaste 🙏
+Namo Gange Namaskar 🙏
 *Team Bharat Organic Expo*`;
 
 const CALL_TEAM_BODY = `📞 *Call Report — AI Calling*
@@ -760,12 +760,12 @@ ${TEAM_FOOTER}`;
 
 const CALL_CUSTOMER_OPUS_VARS = [
   v("Greeting", "How the caller is greeted", "Ingta Ji"),
-  v("Topic", "What the enquiry is about", "Freezer Box for Home Use"),
+  v("Topic", "What the enquiry is about", "Stall Booking — Organic Spices"),
   v("Condolence", "A line of condolence (only when someone passed away)", "आपके पिताजी के निधन का हमें बहुत दुख है। आप और आपके परिवार के प्रति हमारी गहरी संवेदनाएँ।"),
-  v("Enquiry", "What they asked and what was said", "फ़ोन पर हुई बात के अनुसार, हम मॉर्चरी की व्यवस्था नहीं कर पा रहे हैं। अगर घर पर कुछ समय के लिए फ्रीज़र बॉक्स चाहिए, तो हम उसकी उपलब्धता देख सकते हैं।"),
+  v("Enquiry", "What they asked and what was said", "फ़ोन पर हुई बात के अनुसार, आपने 9 वर्ग मीटर के शेल स्कीम स्टॉल का रेट पूछा। सही रेट और उपलब्ध जगह हमारी सेल्स टीम बताएगी।"),
   v("Booking_Status", "Whether anything is booked (and the call back)", "अभी कोई बुकिंग कन्फ़र्म नहीं हुई है।"),
-  v("Next_Heading", "Heading: what they can do next (English)", "If You Need a Freezer Box"),
-  v("Next_Text", "What they can do next", "आप नीचे दिए गए नंबर पर Organic Mitra को कॉल कर सकते हैं या WhatsApp पर हमारी सहायता टीम को लिख सकते हैं। अपना इलाका या पिन कोड और फ्रीज़र बॉक्स कब चाहिए, बता दीजिए। बुकिंग कन्फ़र्म करने से पहले हम उपलब्धता, डिलीवरी का अनुमानित समय और कुल खर्च आपको बता देंगे।"),
+  v("Next_Heading", "Heading: what they can do next (English)", "To Book Your Stall"),
+  v("Next_Text", "What they can do next", "स्टॉल बुक करने के लिए आप वेबसाइट पर Book a Stall पेज खोल सकते हैं, या नीचे दिए गए नंबर पर Organic Mitra को कॉल कर सकते हैं।"),
   v("Footer", "The automated-message note", "यह Organic Mitra की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*"),
   v("Call_Number", "The number to call", "+91 96549 00525"),
   v("WhatsApp_Link", "The WhatsApp link", "https://wa.me/919654900525"),
@@ -778,12 +778,12 @@ const CALL_TEAM_OPUS_VARS = [
   v("Recipient", "The team member greeted (their first name, else Team)", "Vijay Ji"),
   v("First_Name", "Caller's first name", "Ingta"),
   v("Call_Type", "INCOMING ENQUIRY / OUTGOING CALL", "INCOMING ENQUIRY"),
-  v("Headline", "What it is about · where it stands", "Freezer Box for Home Use · No Booking Confirmed"),
+  v("Headline", "What it is about · where it stands", "Stall Booking — Organic Spices · No Booking Confirmed"),
   v("Source", "Inbound / outbound call", "Inbound Call"),
   v("Time_Label", "Received / Called", "Received"),
   v("Received", "When the call was", "1 December 2026 at 10:21 AM IST"),
-  v("Current_Status", "Where things stand", "Ingta is considering the freezer box option and will contact the team if he wishes to proceed. No callback was requested."),
-  v("Team_Action", "What the team should do (numbered)", "1. *For now* — Keep the enquiry open as \"Awaiting Caller Response\".\n2. *If the caller contacts us again* — Confirm the delivery address and the rental duration."),
+  v("Current_Status", "Where things stand", "Ingta is considering a 9 sq m shell scheme stall and will contact the team to go ahead. No callback was requested."),
+  v("Team_Action", "What the team should do (numbered)", "1. *For now* — Keep the enquiry open as \"Awaiting Caller Response\".\n2. *If the caller contacts us again* — Share the stall rates and the available spaces."),
   v("Call_Details", "Who handled the call, talk time and cost", "Organic Mitra (AI) transferred the call to *Vijay (Admin)*, who answered on +91 98102 47319. Total call duration was *3 min 19 sec*, including *1 min 12 sec* with Vijay. Call cost was *₹1.54*."),
 ];
 
@@ -851,7 +851,7 @@ const waOtp: WhatsAppTemplateDef = {
   defaultParams: variablesIn(WA_OTP_BODY),
 };
 
-export const MESSAGE_TEMPLATES: TemplateDef[] = [chatVisitor, chatAdmin, chatCallbackVisitor, chatCallbackVisitorUrgent, chatCallbackAdmin, chatPackageDetails, chatOffTopicAlert, callSummaryCustomer, callSummaryTeam, waOtp];
+export const MESSAGE_TEMPLATES: TemplateDef[] = [chatVisitor, chatAdmin, chatCallbackVisitor, chatCallbackVisitorUrgent, chatCallbackAdmin, chatOffTopicAlert, callSummaryCustomer, callSummaryTeam, waOtp];
 
 export const templateDef = (key: string) => MESSAGE_TEMPLATES.find((t) => t.key === key);
 

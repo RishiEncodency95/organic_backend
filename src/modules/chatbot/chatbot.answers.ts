@@ -45,35 +45,34 @@ export const normalizeQuestion = (text: string) =>
     .filter((w) => w && !FILLER.has(w))
     .join(" ");
 
-/* The things a question is about, which an answer to another one would get wrong: packages, places, services, a price,
-   numbers. Each in Roman and Devanagari. */
+/* The things a question is about, which an answer to another one would get wrong: who it is for (visitor, exhibitor,
+   buyer), the stall, passes, schemes, places, a price, numbers. Each in Roman and Devanagari. */
 const THINGS: [string, RegExp][] = [
-  ["samman", /samm?aa?n|सम्मान/],
-  ["shraddha-sewa", /shraddh?a\s*sew|श्रद्धा\s*सेवा/],
-  ["sankalp", /sankalp|संकल्प/],
-  ["shraddh", /shra+d+h(?!a\s*sew)|श्राद्ध/],
-  ["pind", /pind|पिंड|पिण्ड/],
-  ["tarpan", /tarpan|तर्पण/],
-  ["terahvi", /terahv|terhv|तेरहव/],
-  ["barsi", /barsi|बरसी/],
-  ["asthi", /asthi|अस्थि/],
-  ["ambulance", /ambulance|एम्बुलेंस|एंबुलेंस/],
-  ["hearse", /hearse|shav\s*vahan|शव\s*वाहन/],
-  ["freezer", /freezer|फ्रीज़र|फ्रीजर/],
-  ["pandit", /pandit|पंडित|purohit|पुरोहित/],
-  ["prebooking", /pre-?\s*book|pre-?\s*plan|advance\s*plan|प्री-?\s*बुक|एडवांस/],
-  ["repatriation", /repatriat|international|videsh|विदेश/],
+  ["visitor", /visitor|visit\b|विज़िटर|विजिटर|आगंतुक/],
+  ["exhibitor", /exhibitor|exhibit\b|प्रदर्शक|एग्जिबिटर/],
+  ["buyer", /buyer|खरीदार|बायर/],
+  ["stall", /stall|stand\b|booth|स्टॉल|स्टाल|स्टैंड|बूथ/],
+  ["shell", /shell\s*scheme|शेल\s*स्कीम/],
+  ["bare", /bare\s*space|बेयर\s*स्पेस|raw\s*space/],
+  ["vip", /\bvip\b|वीआईपी/],
+  ["group", /group|ग्रुप|समूह/],
+  ["corporate", /corporate|कॉर्पोरेट/],
+  ["international", /international|foreign|abroad|videsh|विदेश|passport|पासपोर्ट/],
+  ["msme", /msme|udyam|pms\s*scheme|एमएसएमई|उद्यम/],
+  ["sponsor", /sponsor|स्पॉन्सर|प्रायोजक/],
+  ["partner", /partner|पार्टनर|साझेदार/],
+  ["promotion", /e-?\s*promotion|banner|emailer|प्रमोशन/],
+  ["conference", /conference|sangoshthi|arogya|seminar|कॉन्फ्रेंस|संगोष्ठी|सम्मेलन/],
+  ["award", /award|nominat|पुरस्कार|अवॉर्ड|नामांकन/],
+  ["b2b", /b2b|buyer\s*-?\s*seller|meeting|मीटिंग/],
+  ["health-camp", /health\s*camp|हेल्थ\s*कैंप|स्वास्थ्य\s*शिविर/],
+  ["registration", /regist|रजिस्ट्र|पंजीकरण/],
+  ["entry", /entry|pass\b|passes|ticket|एंट्री|प्रवेश|पास\b|टिकट/],
   ["price", /price|cost|charge|rate|kitn[aei]\s*(?:ka|ki|ke|paisa|rupa|kharch)|kharch|paisa|rupa|fees?\b|दाम|कीमत|खर्च|कितने\s*का|कितने\s*की|चार्ज|रेट|पैस|रुपय/],
-  ["haridwar", /haridwar|हरिद्वार/],
-  ["varanasi", /varanasi|banaras|benaras|kashi|वाराणसी|बनारस|काशी/],
-  ["prayagraj", /prayagraj|allahabad|sangam|प्रयागराज|इलाहाबाद|संगम/],
-  ["gaya", /gaya\s*ji|gaya\s*(?:mein|me|main)\b|bodh\s*gaya|गया\s*जी|गया\s*में/],
-  ["rishikesh", /rishikesh|ऋषिकेश/],
+  ["dates", /\bdate|kab\s*(?:hai|se)|timing|तारीख|कब\s*(?:है|से)|समय/],
+  ["venue", /venue|bharat\s*mandapam|pragati\s*maidan|hall\s*12|kahan|भारत\s*मंडपम|प्रगति\s*मैदान|कहाँ|कहां/],
   ["delhi", /delhi|dilli|दिल्ली|ncr/],
   ["ghaziabad", /ghaziabad|गाज़ियाबाद|गाजियाबाद/],
-  ["noida", /noida|नोएडा/],
-  ["london", /london|\buk\b|britain|लंदन|यूके/],
-  ["visakhapatnam", /visakhapatnam|vizag|विशाखापत्तनम/],
 ];
 const thingsIn = (text: string) => {
   const t = String(text || "").toLowerCase();
@@ -375,13 +374,13 @@ export const askedQuestions = async (knownTexts: string[], dismissedKeys: string
 /** The Q&A topic a question most likely belongs to (as the admin's review queue guesses it) */
 export const topicOf = (question: string) => {
   const t = question.toLowerCase();
-  if (/passed away|expired|death|died|guzar|nidhan|dehant|urgent|emergency|turant|देहांत|निधन/.test(t)) return "Immediate Help";
-  if (/package|sewa|samman|sankalp|price|cost|kitna|पैकेज|सेवा|कितना/.test(t)) return "Sewa Packages";
-  if (/pre-?book|advance|pre-?plan/.test(t)) return "Pre-Booking";
-  if (/repatriat|international|abroad|videsh|\buk\b|london|airline|flight|विदेश/.test(t)) return "Repatriation";
-  if (/asthi|visarjan|pind|tarpan|shra(d|dd)h|terahvi|barsi|pandit|puja|pooja|ritual|bhoj|अस्थि|पिंड|श्राद्ध|पंडित|पूजा/.test(t)) return "Rituals & Ceremonies";
-  if (/cremat|antim|sanskar|funeral|mortuary|freezer|ambulance|hearse|transport|अंतिम|संस्कार|एम्बुलेंस/.test(t)) return "Cremation & Last Rites";
-  return "General Information";
+  // The same topics as admin → Chatbot Manager → Questions & Answers
+  if (/stall|booth|space|sq|स्टॉल|स्टाल/.test(t)) return "Stall Booking";
+  if (/pms|msme|subsid|udyam|एमएसएमई|उद्यम/.test(t)) return "PMS Support";
+  if (/venue|parking|hall|mandapam|hotel|metro|मंडपम/.test(t)) return "Venue";
+  if (/regist|visitor|pass|ticket|entry|रजिस्ट्र|विज़िटर|विजिटर|एंट्री/.test(t)) return "Visitor Registration";
+  if (/book|pay|refund|invoice|बुकिंग|भुगतान/.test(t)) return "Booking";
+  return "Event Information";
 };
 
 /** Whether approved answers can be found by meaning now (else making a question's embedding would be wasted) */

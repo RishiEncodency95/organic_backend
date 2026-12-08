@@ -18,7 +18,9 @@
     "careers:send-emails": "tsx scripts/send_career_emails.ts",
     "worker:analyzer": "tsx src/modules/competitor-analyzer/worker.ts",
     "worker:analyzer:production": "node dist/src/modules/competitor-analyzer/worker.js",
-    "test:analyzer": "vitest run tests/competitor-analyzer"
+    "test:analyzer": "vitest run tests/competitor-analyzer",
+    "seed:emotions": "tsx scripts/seed_emotions_from_voyage.ts",
+    "sync:ai-training": "tsx scripts/sync_ai_training.ts"
   },
   "repository": {
     "type": "git",

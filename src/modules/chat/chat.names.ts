@@ -28,7 +28,7 @@ const NOT_NAME_WORDS = (
   "एक तीन चार पाँच पांच छह सात आठ नौ दस सौ हज़ार हजार पहला दूसरा " +
   "क्या क्यों क्यूँ कैसे कैसा कब कहाँ कौन कितना कितने कितनी किस किसको किसका " +
   "सर्विस सर्विसेज सेवा सेवाएँ सेवाएं पैकेज पैकेजेस प्राइस रेट कीमत जानकारी डिटेल डिटेल्स बात काम चीज़ चीज समय टाइम दिन रात " +
-  "घर ऑफिस वेबसाइट कंपनी टीम वॉयेज वोयेज इमेजिन सो हाँजी ओके हेलो टेस्ट टेस्टिंग डेमो यूज़र कस्टमर गेस्ट " +
+  "घर ऑफिस वेबसाइट कंपनी टीम एक्सपो स्टॉल वॉयेज वोयेज इमेजिन सो हाँजी ओके हेलो टेस्ट टेस्टिंग डेमो यूज़र कस्टमर गेस्ट " +
   "किंग क्वीन बॉस डॉन ब्रो हवस चड्डी चड्ढी कच्छा कुत्ता कुत्ते कमीना पागल गधा उल्लू सूअर " +
   // death, or an animal said as an insult, is no one's name (4 Dec 2026: "सीधे मौत", "…bola na bhains")
   "मौत मृत्यु मुर्दा लाश भैंस भैंसा गधा गधे सूअर " +
@@ -45,7 +45,7 @@ const NOT_NAME_WORDS = (
   "theek thik mast bekar ek teen char paanch panch sau hazar pehla dusra " +
   "kya kyu kyun kyon kaise kaisa kab kahan kaun kitna kitne kitni kis kisko kiska " +
   "service services sewa seva package packages price rate details detail jankari jaankari baat kaam cheez time raat " +
-  "ghar office website company team voyage imagine so haanji test testing demo user customer guest visitor " +
+  "ghar office website company team expo stall organic voyage imagine so haanji test testing demo user customer guest visitor " +
   // …and in English
   "the an you he she it we they this that these those what why how when where who which whom whose " +
   "yes yeah yep nope not just only very really good bad nice cool fine great okay ok hello hey hii " +
@@ -73,7 +73,7 @@ const VERB_END = /(?:िए|िये|इए|इये|िएगा|ियेग
 // through others)
 let botNames: Set<string> | null = null;
 const botNamesSet = () =>
-  (botNames ||= new Set([BOT_NAME, BOT_NAME_HI, "saumya", "soumya", "somya", "सोम्या", "सोमिया", "सौम्य", "सोमया"].filter(Boolean).map(keyOf)));
+  (botNames ||= new Set([BOT_NAME, BOT_NAME_HI, "organic mitra", "organic", "mitra", "ऑर्गेनिक", "मित्र", "ऑर्गनिक मित्र", "saumya", "soumya"].filter(Boolean).map(keyOf)));
 
 const wordsOf = (text: string) =>
   text

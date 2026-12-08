@@ -2,7 +2,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 import { env } from "../../config/env";
 
-const key = () => createHash("sha256").update(env.CALLING_SECRET_KEY || `moksha-calling:${env.ACCESS_TOKEN_SECRET}`).digest();
+const key = () => createHash("sha256").update(env.CALLING_SECRET_KEY || `bharat-organic-expo-calling:${env.ACCESS_TOKEN_SECRET}`).digest();
 
 export const seal = (plain: string) => {
   if (!plain) return "";

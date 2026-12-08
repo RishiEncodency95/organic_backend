@@ -209,7 +209,7 @@ export const saveTrainingSettings = asyncHandler(async (req: Request, res: Respo
 export const getTrainingKnowledge = asyncHandler(async (_req: Request, res: Response) => {
   const sections = knowledgeSections();
   const services = sections
-    .filter((s) => /services|rituals|packages/i.test(s.title))
+    .filter((s) => /categories|exhibitors|buyers|visitor|sponsorship|conference|awards|msme/i.test(s.title))
     .flatMap((s) => s.text.split(/\n?- /).map((l) => l.split(/ — |:/)[0].trim()))
     .filter((name) => name && name.length < 60);
   const [sources, passages] = await Promise.all([

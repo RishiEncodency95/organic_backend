@@ -177,7 +177,7 @@ const defaultContact = (): ContactDetails => ({
   emails: [CONTACT.email],
   whatsapp: CONTACT.helpline,
   address: "Namo Gange Wellness Pvt. Ltd., 12/29, Site II Industrial Area, Loni Road, Mohan Nagar, Ghaziabad – 201007, Uttar Pradesh",
-  hours: "Monday – Saturday, 10:00 AM – 6:00 PM",
+  hours: "Monday – Saturday, 9:00 AM – 6:00 PM (Sunday closed)",
   website: SITE,
 });
 

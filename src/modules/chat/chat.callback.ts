@@ -423,7 +423,7 @@ export const readCallbackReply = async (lastReply: string, message: string, wait
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: READ_SYSTEM },
-          { role: "user", content: `SAUMYA'S LAST MESSAGE:\n${lastReply.slice(0, 600) || "(none)"}\n\nVISITOR'S MESSAGE:\n${message.slice(0, 500)}` },
+          { role: "user", content: `ORGANIC MITRA'S LAST MESSAGE:\n${lastReply.slice(0, 600) || "(none)"}\n\nVISITOR'S MESSAGE:\n${message.slice(0, 500)}` },
         ],
       },
       { timeout: 10000 }

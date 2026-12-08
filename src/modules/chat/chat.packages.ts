@@ -70,18 +70,28 @@ const DECLINES_WHATSAPP = /\b(?:mat\s*(?:bhej\w*|kar\w*|kr\w*|send)|don'?t\s*sen
 const PACKAGE_TOPIC =
   /\b(?:package|packages?|samman|shraddha|sankalp|sewa|plans?|pre[- ]?booking|emi|brochure|rates?|prices?|cost|charges|tariff)\b|पैकेज|सम्मान|श्रद्धा|संकल्प|सेवा|योजना|रेट|कीमत|शुल्क|प्रि-?बुकिंग|किस्त/iu;
 
-/** True when visitor asks directly to send the Sewa package details on WhatsApp */
-export const asksForPackagesOnWhatsApp = (message: string, contextText = ""): boolean => {
-  if (!HAS_WHATSAPP_WORD.test(message) || !WANTS_SEND_INTENT.test(message) || DECLINES_WHATSAPP.test(message)) return false;
-  return PACKAGE_TOPIC.test(message) || PACKAGE_TOPIC.test(contextText);
-};
+/* Bharat Organic Expo has no packages to send (the chatbot this one was copied from sent its three Sewa packages here):
+   a request to WhatsApp the rates, a brochure or the details is the "requested details" path below */
+export const asksForPackagesOnWhatsApp = (_message: string, _contextText = ""): boolean => false;
 
-/** True when visitor asks to send non-package details (address, ritual, helpline, service info) on WhatsApp */
+/** True when visitor asks to send details (the links, dates, address, what she just explained) on WhatsApp */
 export const asksForDetailsWhatsApp = (message: string, herLastSaid = ""): boolean => {
   if (!HAS_WHATSAPP_WORD.test(message) || !WANTS_SEND_INTENT.test(message) || DECLINES_WHATSAPP.test(message)) return false;
-  if (PACKAGE_TOPIC.test(message)) return false;
-  return Boolean(herLastSaid.trim());
+  return Boolean(herLastSaid.trim()) || PACKAGE_TOPIC.test(message);
 };
+
+/** The expo's essentials, sent when they ask for "the details" on WhatsApp without anything she explained just before */
+const EXPO_DETAILS = [
+  "*Bharat Organic Expo 2027* — International Trade Fair on Organic Products",
+  "📅 19–21 February 2027",
+  "📍 Hall 12, Bharat Mandapam (Pragati Maidan), New Delhi",
+  "",
+  "Visitor registration (free entry): https://bharatorganicexpo.com/registration/visitor-registration",
+  "Book a stall: https://bharatorganicexpo.com/registration/book-a-stand",
+  "Buyer registration: https://bharatorganicexpo.com/registration/buyer-registration",
+  "MSME support (PMS scheme): https://bharatorganicexpo.com/participate/msme",
+  "Sponsorship: https://bharatorganicexpo.com/sponsorship",
+].join("\n");
 
 /** Converts markdown chat links `[Label](url)` and bullets into clean plain-text WhatsApp lines for Opus */
 const cleanDetailForWhatsApp = (raw: string, visitorName: string, botName: string) => {
@@ -127,47 +137,8 @@ const sendOtp = async (sessionId: string, phone: string, name: string) => {
  * The WhatsApp itself (AiSensy when a campaign is set, else the designed layout through Opus): headings in English, the
  * text in the visitor's language — Hindi (Devanagari) or English, as they talked (2 Dec 2026)
  */
-const deliver = async (sessionId: string, phone: string, channel: PackageChannel, name: string, lang: MessageLang): Promise<PackageStep> => {
-  const last4 = phone.slice(-4);
-  const template = await getWhatsAppTemplate(CHAT_PACKAGE_DETAILS);
-  if (!template.enabled) {
-    logger.info(`Organic Mitra: package details not sent (${masked(phone)}): the template is switched off in Message Templates (${sessionId})`);
-    return { event: "send_failed", last4 };
-  }
-  const first = firstName(name && name !== "Visitor" ? name : "");
-  const bot = (await getBotNames()).en || "Organic Mitra";
-  const words = visitorText(lang, bot);
-  const values: Record<string, string> = {
-    intro: words.packageIntro(channel),
-    greeting: first ? `Namo Gange Namaskar, ${first} Ji` : "Namo Gange Namaskar",
-    bot_name: bot,
-    samman_points: bullets(words.sammanPoints),
-    shraddha_points: bullets(words.shraddhaPoints),
-    sankalp_points: bullets(words.sankalpPoints),
-    charges_line: words.packageCharges,
-    urgent_line: words.packageUrgent,
-    footer: words.footer,
-    signature_role: words.role,
-    call_label: words.callLabel,
-    whatsapp_label: words.whatsappLabel,
-  };
-  const ok = await sendWhatsAppTemplate({
-    campaignName: template.campaignName,
-    phone,
-    userName: first || "Visitor",
-    templateParams: template.params.map((n) => values[n] ?? ""),
-    source: "website-chatbot-package-details",
-    opusText: tidyMessage(renderPlain(template.opusBody, values, true)),
-  });
-  const now = new Date();
-  if (ok) {
-    await save(sessionId, { "packageDetails.status": "sent", "packageDetails.sentAt": now, "packageDetails.sentTo": phone, "packageDetails.channel": channel });
-    await activity(sessionId, `Package details (Samman, Shraddha, Moksha Sankalp Sewa) sent on WhatsApp to ${masked(phone)}`);
-    return { event: "sent", last4 };
-  }
-  await activity(sessionId, `Package details could not be sent on WhatsApp to ${masked(phone)}`);
-  return { event: "send_failed", last4 };
-};
+const deliver = async (sessionId: string, phone: string, _channel: PackageChannel, name: string, _lang: MessageLang): Promise<PackageStep> =>
+  deliverCustomDetail(sessionId, phone, name, EXPO_DETAILS);
 
 const deliverCustomDetail = async (sessionId: string, phone: string, name: string, detailText: string): Promise<PackageStep> => {
   const last4 = phone.slice(-4);

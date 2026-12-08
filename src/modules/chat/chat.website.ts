@@ -33,7 +33,7 @@ const decode = (s: string) =>
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 
 const fetchText = async (url: string) => {
-  const res = await fetch(url, { headers: { "User-Agent": "MokshaSarthiBot/1.0 (website knowledge)" }, signal: AbortSignal.timeout(90_000) });
+  const res = await fetch(url, { headers: { "User-Agent": "OrganicMitraBot/1.0 (website knowledge)" }, signal: AbortSignal.timeout(90_000) });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.text();
 };

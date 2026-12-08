@@ -89,10 +89,10 @@ export type ObsceneLang = "hi" | "hinglish" | "en";
 
 /** Her one line when the chat closes for it (no name: it may be the performer's) */
 export const OBSCENE_CLOSING: Record<ObsceneLang, string> = {
-  hi: "इस चैट में अश्लील या अभद्र शब्दों के लिए कोई जगह नहीं है। इसलिए यह चैट अभी 24 घंटे के लिए बंद की जा रही है, और इसकी जानकारी हमारी टीम को दे दी गई है। किसी वास्तविक सहायता के लिए आप हमारी 24×7 हेल्पलाइन पर संपर्क कर सकते हैं।",
+  hi: "इस चैट में अश्लील या अभद्र शब्दों के लिए कोई जगह नहीं है। इसलिए यह चैट अभी 24 घंटे के लिए बंद की जा रही है, और इसकी जानकारी हमारी टीम को दे दी गई है। किसी वास्तविक सहायता के लिए आप हमारी हेल्पलाइन पर संपर्क कर सकते हैं।",
   hinglish:
-    "Is chat mein ashleel ya abhadra shabdon ke liye koi jagah nahi hai. Isliye yeh chat abhi 24 ghante ke liye band ki ja rahi hai, aur iski jaankari hamari team ko de di gayi hai. Kisi vaastavik sahayata ke liye aap hamari 24×7 helpline par sampark kar sakte hain.",
-  en: "There is no place for obscene or vulgar language in this chat, so it is being closed for 24 hours now, and our team has been informed. For any genuine help, please call our 24×7 helpline.",
+    "Is chat mein ashleel ya abhadra shabdon ke liye koi jagah nahi hai. Isliye yeh chat abhi 24 ghante ke liye band ki ja rahi hai, aur iski jaankari hamari team ko de di gayi hai. Kisi vaastavik sahayata ke liye aap hamari helpline par sampark kar sakte hain.",
+  en: "There is no place for obscene or vulgar language in this chat, so it is being closed for 24 hours now, and our team has been informed. For any genuine help, please call our helpline.",
 };
 
 /** The same on a phone call, which ends */

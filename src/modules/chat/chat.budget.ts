@@ -152,7 +152,7 @@ const THRESHOLDS: Threshold[] = [
     reached: (s) => s.spentInr >= s.monthlyInr,
     title: "The whole monthly chatbot budget is used up",
     effect:
-      "The chat now answers with the 24×7 helpline and the emergency numbers only (no AI), and no new voice or phone calls start, until the budget is raised in admin → Chatbot Settings or the month ends.",
+      "The chat now answers with the helpline and the emergency numbers only (no AI), and no new voice or phone calls start, until the budget is raised in admin → Chatbot Settings or the month ends.",
   },
 ];
 
@@ -295,24 +295,24 @@ type Lang = "hi" | "en" | "hinglish";
 const LINES: Record<"day" | "budget" | "stopped", Record<Lang, string>> = {
   // Module 31 §07 (12): the fair-use limit said honestly, with the way on for anything that matters
   day: {
-    hi: "{name} जी, सामान्य बातचीत के लिए आज की उचित उपयोग सीमा पूरी हो गई है। भारत ऑर्गेनिक एक्सपो की सेवाओं या किसी जरूरी काम से जुड़ा कुछ भी हो, तो बेझिझक बताइए, उसमें मैं पूरी मदद करूँगी। तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन {helpline} पर कॉल या WhatsApp कर सकते हैं।",
+    hi: "{name} जी, सामान्य बातचीत के लिए आज की उचित उपयोग सीमा पूरी हो गई है। भारत ऑर्गेनिक एक्सपो की सेवाओं या किसी जरूरी काम से जुड़ा कुछ भी हो, तो बेझिझक बताइए, उसमें मैं पूरी मदद करूँगी। तुरंत बात करनी हो तो हमारी हेल्पलाइन {helpline} पर कॉल या WhatsApp कर सकते हैं।",
     hinglish:
-      "{name} ji, samanya baatcheet ke liye aaj ki uchit upyog seema poori ho gayi hai. Bharat Organic Expo ki sevaon ya kisi zaroori kaam se juda kuch bhi ho, to bejhijhak batayiye, usmein main poori madad karungi. Turant baat karni ho to hamari 24×7 helpline {helpline} par call ya WhatsApp kar sakte hain.",
-    en: "{name} ji, today's fair-use limit for general conversation has been reached. For anything about Bharat Organic Expo's services, or anything important, please do tell me and I'll help fully. To talk to our team right away, you can call or WhatsApp our 24×7 helpline {helpline}.",
+      "{name} ji, samanya baatcheet ke liye aaj ki uchit upyog seema poori ho gayi hai. Bharat Organic Expo ki sevaon ya kisi zaroori kaam se juda kuch bhi ho, to bejhijhak batayiye, usmein main poori madad karungi. Turant baat karni ho to hamari helpline {helpline} par call ya WhatsApp kar sakte hain.",
+    en: "{name} ji, today's fair-use limit for general conversation has been reached. For anything about Bharat Organic Expo's services, or anything important, please do tell me and I'll help fully. To talk to our team right away, you can call or WhatsApp our helpline {helpline}.",
   },
   // The ordinary budget used up: general conversation is limited for now (never a made-up reason, never the cost)
   budget: {
-    hi: "{name} जी, अभी इस चैट में सामान्य बातचीत की सुविधा सीमित है। भारत ऑर्गेनिक एक्सपो की सेवाओं या किसी जरूरी काम से जुड़ा कुछ भी हो, तो बेझिझक बताइए, उसमें मैं पूरी मदद करूँगी। तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन {helpline} पर कॉल या WhatsApp कर सकते हैं।",
+    hi: "{name} जी, अभी इस चैट में सामान्य बातचीत की सुविधा सीमित है। भारत ऑर्गेनिक एक्सपो की सेवाओं या किसी जरूरी काम से जुड़ा कुछ भी हो, तो बेझिझक बताइए, उसमें मैं पूरी मदद करूँगी। तुरंत बात करनी हो तो हमारी हेल्पलाइन {helpline} पर कॉल या WhatsApp कर सकते हैं।",
     hinglish:
-      "{name} ji, abhi is chat mein samanya baatcheet ki suvidha seemit hai. Bharat Organic Expo ki sevaon ya kisi zaroori kaam se juda kuch bhi ho, to bejhijhak batayiye, usmein main poori madad karungi. Turant baat karni ho to hamari 24×7 helpline {helpline} par call ya WhatsApp kar sakte hain.",
-    en: "{name} ji, general conversation is limited in this chat right now. For anything about Bharat Organic Expo's services, or anything important, please do tell me and I'll help fully. To talk to our team right away, you can call or WhatsApp our 24×7 helpline {helpline}.",
+      "{name} ji, abhi is chat mein samanya baatcheet ki suvidha seemit hai. Bharat Organic Expo ki sevaon ya kisi zaroori kaam se juda kuch bhi ho, to bejhijhak batayiye, usmein main poori madad karungi. Turant baat karni ho to hamari helpline {helpline} par call ya WhatsApp kar sakte hain.",
+    en: "{name} ji, general conversation is limited in this chat right now. For anything about Bharat Organic Expo's services, or anything important, please do tell me and I'll help fully. To talk to our team right away, you can call or WhatsApp our helpline {helpline}.",
   },
   // Module 31 E31 "Budget exhaustion and essential service": the verified helpline and the emergency numbers, in fixed words
   stopped: {
-    hi: "{name} जी, मैं आपकी जरूरी सहायता में रुकावट नहीं आने देना चाहती। अभी इस चैट में आगे की सहायता उपलब्ध नहीं है, इसलिए कृपया हमारी 24×7 हेल्पलाइन {helpline} पर कॉल या WhatsApp कीजिए, हमारी टीम आपकी मदद करेगी। किसी आपात स्थिति में तुरंत 112 (आपातकालीन सेवा) या 108 (एम्बुलेंस) पर कॉल कीजिए।",
+    hi: "{name} जी, मैं आपकी जरूरी सहायता में रुकावट नहीं आने देना चाहती। अभी इस चैट में आगे की सहायता उपलब्ध नहीं है, इसलिए कृपया हमारी हेल्पलाइन {helpline} पर कॉल या WhatsApp कीजिए, हमारी टीम आपकी मदद करेगी। किसी आपात स्थिति में तुरंत 112 (आपातकालीन सेवा) या 108 (एम्बुलेंस) पर कॉल कीजिए।",
     hinglish:
-      "{name} ji, main aapki zaroori sahayata mein rukavat nahin aane dena chahti. Abhi is chat mein aage ki sahayata uplabdh nahin hai, isliye kripya hamari 24×7 helpline {helpline} par call ya WhatsApp kijiye, hamari team aapki madad karegi. Kisi aapaat sthiti mein turant 112 (emergency) ya 108 (ambulance) par call kijiye.",
-    en: "{name} ji, I don't want your essential assistance to be interrupted. Further help isn't available in this chat right now, so please call or WhatsApp our 24×7 helpline {helpline} and our team will help you. In an emergency, call 112 (emergency) or 108 (ambulance) at once.",
+      "{name} ji, main aapki zaroori sahayata mein rukavat nahin aane dena chahti. Abhi is chat mein aage ki sahayata uplabdh nahin hai, isliye kripya hamari helpline {helpline} par call ya WhatsApp kijiye, hamari team aapki madad karegi. Kisi aapaat sthiti mein turant 112 (emergency) ya 108 (ambulance) par call kijiye.",
+    en: "{name} ji, I don't want your essential assistance to be interrupted. Further help isn't available in this chat right now, so please call or WhatsApp our helpline {helpline} and our team will help you. In an emergency, call 112 (emergency) or 108 (ambulance) at once.",
   },
 };
 

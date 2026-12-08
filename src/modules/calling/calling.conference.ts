@@ -36,7 +36,7 @@ const JOIN_DELAY_MS = 1500;
 // A team member asked to press 1 (the line said three times, 6 s to press each time): the ring check waits this long
 const SCREEN_MS = 45_000;
 
-export const conferenceName = (callId: string) => `moksha-${callId}`;
+export const conferenceName = (callId: string) => `boe-${callId}`;
 
 // `attempt`: the ring of the team member's phone the events are about (rung again while the caller is on hold)
 const statusUrl = (callId: string, configId?: string, attempt?: number) =>

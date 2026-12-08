@@ -8,7 +8,7 @@ import { Admin } from "../../models/Admin.model";
 import { memberOfNumber } from "../calling/calling.team";
 import { translateTexts } from "../chat/chat.translate";
 
-/** The 24×7 helpline (Call / WhatsApp), as in the messages' wording */
+/** The helpline (Call / WhatsApp), as in the messages' wording */
 export const HELPLINE = "+91 96549 00525";
 export const HELPLINE_WHATSAPP = "https://wa.me/919654900525";
 
@@ -41,22 +41,22 @@ export const visitorText = (lang: MessageLang, bot: string) =>
     ? {
         thanks: "Bharat Organic Expo से जुड़ने के लिए धन्यवाद।",
         callbackThanks: "Bharat Organic Expo से जुड़ने के लिए धन्यवाद। आपका कॉल-बैक अनुरोध दर्ज हो गया है।",
-        enquiry: (phone: string) => `आपकी पूछताछ हमें मिल गई है। हमारे ऑर्गेनिक मित्र जल्द ही आपको ${phone} पर कॉल करेंगे।`,
-        callbackNext: "हमारे ऑर्गेनिक मित्र आपके बताए समय पर, आपकी चुनी हुई भाषा में आपसे संपर्क करने का प्रयास करेंगे।",
+        enquiry: (phone: string) => `आपकी पूछताछ हमें मिल गई है। हमारी एक्सपो टीम जल्द ही आपको ${phone} पर कॉल करेगी।`,
+        callbackNext: "हमारी एक्सपो टीम आपके बताए समय पर, आपकी चुनी हुई भाषा में आपसे संपर्क करेगी।",
         earliest: "जितनी जल्दी हो सके",
         footer: `यह ${bot} की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*`,
         // The callback messages (the team's designs, 2 Dec 2026): a callback, and an urgent one
         callbackReceived: "आपका कॉल-बैक अनुरोध हमें मिल गया है। आपने जो जानकारी दी है, वह नीचे है।",
-        callbackPlan: "हमारी टीम आपके बताए समय पर ऊपर दिए नंबर पर आपसे संपर्क करने का प्रयास करेगी। अभी कोई सेवा बुकिंग कन्फ़र्म नहीं हुई है।",
-        callbackChange: `हमारी टीम से संपर्क के लिए नीचे “WhatsApp पर लिखें” का उपयोग करें। व्यवस्था तुरंत चाहिए तो ${bot} को कॉल करें।`,
+        callbackPlan: "हमारी एक्सपो टीम आपके बताए समय पर ऊपर दिए नंबर पर आपसे संपर्क करेगी। इस अनुरोध से अभी कोई स्टॉल बुकिंग या रजिस्ट्रेशन कन्फ़र्म नहीं हुआ है।",
+        callbackChange: `समय या जानकारी बदलनी हो तो नीचे “WhatsApp पर लिखें” पर टैप करें। जल्दी बात करनी हो तो हमारी हेल्पलाइन ${HELPLINE} पर कॉल करें (सोम–शनि, सुबह 9 – शाम 6)।`,
         urgentReceived: "आपका अर्जेंट कॉल-बैक अनुरोध हमें मिल गया है।",
-        urgentNow: `*अभी मदद चाहिए? सीधे ${bot} को कॉल करें।* कृपया कॉल-बैक या WhatsApp जवाब का इंतज़ार न करें।`,
-        urgentPlan: "हमारी टीम बताए गए समय पर ऊपर दिए नंबर पर आपसे संपर्क करने का प्रयास करेगी। उपलब्धता और बुकिंग अभी कन्फ़र्म नहीं हैं।",
+        urgentNow: `*अभी बात करनी है? सीधे हमारी हेल्पलाइन ${HELPLINE} पर कॉल करें।* कृपया कॉल-बैक या WhatsApp जवाब का इंतज़ार न करें।`,
+        urgentPlan: "हमारी एक्सपो टीम बताए गए समय पर ऊपर दिए नंबर पर आपसे संपर्क करेगी। स्टॉल बुकिंग या रजिस्ट्रेशन अभी कन्फ़र्म नहीं है।",
         urgentUpdate: "अपना पता या संपर्क नंबर बदलने के लिए “WhatsApp पर लिखें” चुनें।",
         // The sign-off and the two ways to reach us (the buttons of the designs)
         role: "AI सहायक, Bharat Organic Expo",
-        callLabel: `${bot} को कॉल करें`,
-        callNowLabel: `${bot} को अभी कॉल करें`,
+        callLabel: "हेल्पलाइन पर कॉल करें",
+        callNowLabel: "हेल्पलाइन पर अभी कॉल करें",
         whatsappLabel: "WhatsApp पर लिखें",
         // The Sewa packages' details (chat.packages): where the talk was, each package's points, the charges
         packageIntro: (where: "phone" | "call" | "chat") =>
@@ -67,25 +67,25 @@ export const visitorText = (lang: MessageLang, bot: string) =>
         // The three rates (the team's decision of 5 Dec 2026: the chat gives them, and so does this message)
         packageCharges:
           "• सम्मान सेवा — ₹29,999\n• श्रद्धा सेवा — ₹69,999\n• मोक्ष संकल्प सेवा — ₹1,49,999\nये संदर्भ दरें हैं। आपके शहर और चुनी हुई सेवाओं के अनुसार कुल रकम टीम लिखित कोटेशन में बताएगी: नीचे “WhatsApp पर लिखें” पर टैप करके पैकेज का नाम और अपना शहर बता दीजिए।",
-        packageUrgent: `अगर व्यवस्था तुरंत चाहिए, *${bot} को कॉल करें।*`,
+        packageUrgent: `जल्दी बात करनी हो तो *हमारी हेल्पलाइन ${HELPLINE} पर कॉल करें।*`,
       }
     : {
         thanks: "Thank you for reaching out to Bharat Organic Expo.",
         callbackThanks: "Thank you for reaching out to Bharat Organic Expo. Your callback request has been noted.",
-        enquiry: (phone: string) => `We have received your enquiry. Our Organic Mitra will call you shortly on ${phone}.`,
-        callbackNext: "Our Organic Mitra will try to reach you at the time you chose, in the language you chose.",
+        enquiry: (phone: string) => `We have received your enquiry. Our expo team will call you shortly on ${phone}.`,
+        callbackNext: "Our expo team will call you at the time you chose, in the language you chose.",
         earliest: "At the earliest",
         footer: `This is an automated update from ${bot}. *Please do not reply to this message directly.*`,
         callbackReceived: "We have received your callback request. Here are the details you shared with us.",
-        callbackPlan: "Our team will try to reach you at your preferred time on the number above. No service booking has been confirmed.",
-        callbackChange: `Use “Message us on WhatsApp” to contact our team. If you need arrangements urgently, please call ${bot}.`,
+        callbackPlan: "Our expo team will call you at your preferred time on the number above. No stall booking or registration has been confirmed by this request.",
+        callbackChange: `To change the time or your details, tap “Message us on WhatsApp” below. To talk sooner, call our helpline ${HELPLINE} (Mon–Sat, 9 AM – 6 PM).`,
         urgentReceived: "We’ve received your urgent callback request.",
-        urgentNow: `*Need help now? Call ${bot} directly.* Please don’t wait for a callback or a WhatsApp reply.`,
-        urgentPlan: "Our team will try to reach you at the requested time on the number above. Availability and booking are not yet confirmed.",
+        urgentNow: `*Need to talk now? Call our helpline ${HELPLINE} directly.* Please don’t wait for a callback or a WhatsApp reply.`,
+        urgentPlan: "Our expo team will call you at the requested time on the number above. No stall booking or registration is confirmed yet.",
         urgentUpdate: "To update your address or contact number, select “Message us on WhatsApp”.",
         role: "AI Assistant, Bharat Organic Expo",
-        callLabel: `Call ${bot}`,
-        callNowLabel: `Call ${bot} Now`,
+        callLabel: "Call our helpline",
+        callNowLabel: "Call our helpline now",
         whatsappLabel: "Message us on WhatsApp",
         packageIntro: (where: "phone" | "call" | "chat") =>
           `As discussed ${where === "phone" ? "on the phone" : where === "call" ? "on the call" : "in the chat"}, here are the details of the packages you asked about.`,
@@ -105,7 +105,7 @@ export const visitorText = (lang: MessageLang, bot: string) =>
         ],
         packageCharges:
           "• Samman Sewa — ₹29,999\n• Shraddha Sewa — ₹69,999\n• Moksha Sankalp Sewa — ₹1,49,999\nThese are reference rates. The total for your city and chosen services comes in the team's written quotation: tap “Message us on WhatsApp” below and tell us the package name and your city.",
-        packageUrgent: `If you need arrangements right away, *call ${bot}.*`,
+        packageUrgent: `To talk right away, *call our helpline ${HELPLINE}.*`,
       };
 
 /** "• one\n• two": a package's points as WhatsApp lines */

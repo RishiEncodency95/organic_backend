@@ -230,6 +230,12 @@ const embedScripts = async (ids: string[]) => {
   }
 };
 
+/** Phrases and embeddings for scripts saved outside the admin (scripts/seed_emotions_from_voyage.ts), as an import makes them */
+export const prepareEmotions = async (ids: string[]) => {
+  await fillPhrases(ids);
+  await embedScripts(ids);
+};
+
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const phrasesOf = (v: unknown) =>
   (Array.isArray(v) ? v : typeof v === "string" ? v.split(/\n|,/) : [])

@@ -146,27 +146,37 @@ export const calendarBlock = (now = new Date()) => {
     .slice(0, 8)
     .map((f) => `${f.name} (${spell(f.date)})`)
     .join("; ");
-  return `TODAY'S DATE AND HINDU FESTIVAL DATES (the only dates to use; New Delhi panchang)
+  // Bharat Organic Expo 2027: 19–21 February 2027 (chat.prompt KNOWLEDGE)
+  const expoDays = Math.round((Date.parse("2027-02-19") - Date.parse(today)) / 86400000);
+  const expo =
+    expoDays > 0
+      ? `- Bharat Organic Expo 2027 opens on ${spell("2027-02-19")} — ${expoDays} day${expoDays === 1 ? "" : "s"} from today; it runs to ${spell("2027-02-21")}.`
+      : expoDays >= -2
+        ? `- Bharat Organic Expo 2027 is ON NOW (19–21 February 2027, Hall 12, Bharat Mandapam).`
+        : `- Bharat Organic Expo 2027 (19–21 February 2027) is over; the next edition's dates come from the team.`;
+  return `TODAY'S DATE, THE EXPO'S DATES AND FESTIVAL DATES (the only dates to use; New Delhi panchang for festivals)
 - TODAY is ${spell(today)} (India). Use it for "aaj", "kal", "is saal" (${year}), "agle mahine".
+${expo}
 ${current.length ? `- Going on now: ${current.join("; ")}.\n` : ""}- The next festivals in order: ${upcoming || "none listed"}.
 - A festival the visitor asks about: its exact dates (this year's, the last and the next) come with their message under
   "FESTIVAL DATES FOR THIS QUESTION"; use only those. None given for it: never guess a date; say it is usually in its month and the exact
-  date is best checked in the panchang or with pandit ji.
+  date is best checked in the local panchang.
 - How to answer, exactly from those facts:
   - "kab hai / kab aayega / agla kab / kab padega": its NEXT date, with the day and the year. If NEXT is in a later year
     than ${year}, say first that this year's has passed (its LAST date), then the NEXT one.
   - "kab tha / kab gaya / is saal kab tha / pichhli baar": its LAST date, saying it has passed.
   - A year asked for that isn't in its line (dates are known only for ${known}): never make up a date; say it is
-    usually in its month (from the line) and the exact date is best checked in the panchang or with pandit ji.
+    usually in its month (from the line) and the exact date is best checked in the local panchang.
   - Say dates in the visitor's language ("17 अगस्त 2027, मंगलवार"). Briefly, where it helps: a tithi can differ by a day
-    by region and pandit ji confirms the muhurat.
+    by region.
 - Any date before TODAY is over. Never offer, recommend, book or note a passed date as if it were coming: a festival,
-  a seva or puja booking, a camp, an event or an offer. Anything below (notes, website, approved answers, sources, case
+  a registration deadline, a camp, an event or an offer. Anything below (notes, website, approved answers, sources, case
   notes, the earlier conversation) marked "(already passed)" is over: say it was then, never that it is coming. A date
   the visitor names that has passed: say so and ask for an upcoming one (see DATES THE VISITOR NAMED, when given).
-  Offer only upcoming dates; when no upcoming date is known, say plainly that none is known yet (the team or pandit ji
-  will confirm it) instead of giving an old one.
-  - Festival, shraddh and ritual questions are religious, NOT general questions: never add ${"[[GENERAL]]"} to them.`;
+  Offer only upcoming dates; when no upcoming date is known, say plainly that none is known yet (the team will confirm
+  it) instead of giving an old one.
+  - A festival's date on its own is a general question (rule 4); a festival that falls near the expo, asked about for
+    travel to it, is not.`;
 };
 
 /* ── The facts for the festival asked about, given with the visitor's message ── */
@@ -228,7 +238,7 @@ export const festivalFacts = (message: string, now = new Date()): string | undef
       next && next !== thisYear ? `the next one is ${when(next)}` : !next ? `no later date is known yet (usually ${USUAL_MONTH[name] || "the same season"})` : "",
       ...asked.map((y) => {
         const inYear = all.find((f) => f.date.startsWith(y));
-        return inYear ? `in ${y}: ${when(inYear)}` : `for ${y} no date is known: don't give one; usually ${USUAL_MONTH[name] || "the same season"}, the exact date from the panchang or pandit ji`;
+        return inYear ? `in ${y}: ${when(inYear)}` : `for ${y} no date is known: don't give one; usually ${USUAL_MONTH[name] || "the same season"}, the exact date from the local panchang`;
       }),
     ].filter(Boolean);
     lines.push(`- ${name} (${all[0].hi}): ${parts.join("; ")}.`);

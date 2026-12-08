@@ -208,7 +208,7 @@ const ROUTED_FORM: Record<string, string> = { "stall-quotation": "Quotation Requ
 
 /**
  * Team, priority and first follow-up time for a chat request, from the published
- * Forms & Routing settings (Family Support Team / High / 30 minutes when nothing is published).
+ * Forms & Routing settings (Sales Team / High / 30 minutes when nothing is published).
  */
 export const routingFor = async (requestType: string) => {
   const { data } = await getLiveData();
@@ -217,7 +217,7 @@ export const routingFor = async (requestType: string) => {
   const priority = routing.priority === "Urgent" ? "High" : ["High", "Medium", "Low"].includes(String(routing.priority)) ? String(routing.priority) : "High";
   return {
     form: ROUTED_FORM[requestType] || "Chat request",
-    team: routing.team || "Family Support Team",
+    team: routing.team || "Sales Team",
     priority,
     target: routing.target || "30 minutes",
     followUpAt: new Date(Date.now() + targetMs(routing.target || "30 minutes")),
@@ -256,7 +256,7 @@ const isPrivateHost = (host: string) =>
 const fetchPage = async (url: string) => {
   if (isPrivateHost(new URL(url).hostname)) throw new Error("Internal network addresses cannot be imported.");
   const res = await fetch(url, {
-    headers: { "User-Agent": "MokshaSarthiBot/1.0 (+https://bharatorganicexpo.com)" },
+    headers: { "User-Agent": "OrganicMitraBot/1.0 (+https://bharatorganicexpo.com)" },
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`The page returned HTTP ${res.status}.`);

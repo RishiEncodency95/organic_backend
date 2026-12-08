@@ -158,7 +158,7 @@ const saveAttachment = async (file: Express.Multer.File, req: Request): Promise<
     return new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
-          { folder: "moksha-voyage/chat", resource_type: "image", use_filename: true, unique_filename: true, filename_override: baseName(file.originalname) },
+          { folder: "bharat-organic-expo/chat", resource_type: "image", use_filename: true, unique_filename: true, filename_override: baseName(file.originalname) },
           (err, result) => (err || !result ? reject(err || new Error("Upload failed")) : resolve(result.secure_url))
         )
         .end(file.buffer);

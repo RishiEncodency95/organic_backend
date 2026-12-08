@@ -383,7 +383,7 @@ question; it will be given as written to every visitor who asks it, typed or spo
   above (services, packages, prices, cities, timings, festival dates): never make up a price, a date, a policy or a promise.
 - No greeting, no visitor's name, no "ji" for them, no question back (unless the answer is to ask for one detail), and no
   markers like [[...]].
-- Warm and respectful, as in the rules above; add the 24×7 helpline or a page link only where it really helps.
+- Warm and respectful, as in the rules above; add the helpline or a page link only where it really helps.
 - If the knowledge doesn't answer it, say plainly what Bharat Organic Expo can do and that the team will confirm the rest, with
   the helpline, and set "found" to false.
 - Write it twice: "en" in English, and "hi" in natural spoken Hindi in Devanagari (service and package names may stay as

@@ -24,4 +24,4 @@ export const conferenceLineOf = (callId: string) => lines.get(callId);
 /** Her name as people say it on a call (Deepgram writes it several ways) */
 // (and as it is misheard on a phone line: "सौमिया", "शौम्या", "somiya" — 23 Nov 2026)
 export const SAUMYA_CALLED =
-  "(?:ऑर्गेनिक मित्र|सोम्या|सौमया|सौम्य|सोमिया|सौमिया|सोम्मया|सौम्मया|शौम्या|ऑर्गेनिक मित्रजी|सोमया|सुमया|सुम्या|ऑर्गेनिक मित्रं|ऑर्गेनिक मित्रँ|somya|saumya|soumya|sowmya|saumia|somiya|soumiya|saumiya|shaumya|somaya|soumia|somia|sowmiya)";
+  "(?:ऑर्गेनिक मित्र|ऑर्गनिक मित्र|आर्गेनिक मित्र|ऑर्गेनिक मित्रा|ऑर्गेनिक मितर|organic ?mitra|organic ?mittra|organic ?mitr|सोम्या|सौमया|सौम्य|सोमिया|सौमिया|सोम्मया|सौम्मया|शौम्या|ऑर्गेनिक मित्रजी|सोमया|सुमया|सुम्या|ऑर्गेनिक मित्रं|ऑर्गेनिक मित्रँ|somya|saumya|soumya|sowmya|saumia|somiya|soumiya|saumiya|shaumya|somaya|soumia|somia|sowmiya)";

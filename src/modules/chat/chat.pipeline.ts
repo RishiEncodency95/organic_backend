@@ -145,7 +145,7 @@ const CALL_NOW_OFFERED =
   "YOU HAVE ALREADY OFFERED THE CALL NOW IN THIS CALL (above): never say that offer line again. If they say yes or want to talk to someone now (\"हाँ\", \"जी\", \"करवाओ\", \"अभी बात कराओ\"), call call_me_now at once; if they said no, don't offer it again.";
 // The call now was tried in this call and couldn't be placed: over the CALL NOW rule in her instructions
 const CALL_NOW_OFF =
-  'THE CALL NOW IS NOT POSSIBLE ANY MORE IN THIS CALL: it was just tried and could not be placed (it is in the conversation above). Never offer it again, never say "हमारे वरिष्ठ अधिकारी इस समय उपलब्ध हैं", and never call call_me_now again, even if they say yes or ask for it. If they want to talk to someone now, give our 24×7 helpline (in the rules above), kindly, in one line; for anything else carry on helping as usual.';
+  'THE CALL NOW IS NOT POSSIBLE ANY MORE IN THIS CALL: it was just tried and could not be placed (it is in the conversation above). Never offer it again, never say "हमारे वरिष्ठ अधिकारी इस समय उपलब्ध हैं", and never call call_me_now again, even if they say yes or ask for it. If they want to talk to someone now, give our helpline (in the rules above), kindly, in one line; for anything else carry on helping as usual.';
 /** A sentence as compared with the others in her reply: without a "जी," / "अच्छा जी।" in front, spaces or marks */
 const sameSentence = (text: string) =>
   text
@@ -219,7 +219,7 @@ const TIME_NOTE_SECONDS = 180;
 const TIME_ALMOST_UP = (seconds: number) => {
   const minutes = Math.max(1, Math.round(seconds / 60));
   return `THE CALL'S TIME IS ALMOST UP (about ${minutes} minute${minutes > 1 ? "s" : ""} left; Organic Mitra's Module 31). Never mention time, limits or cost to them. Decide by what this conversation is about:
-- A real need going on (a death or grief, distress or safety, an urgent arrangement, a complaint, money trouble or Moksha Sewa, a booking), or a genuine enquiry about our services still going on: call extend_call in this reply (the need in a few words) and carry on helping as before.
+- A real need going on (distress or safety, an urgent problem, a complaint, a payment or registration problem, a stall booking or sponsorship being decided), or a genuine enquiry about the expo still going on: call extend_call in this reply (the need in a few words) and carry on helping as before.
 - Only casual talk or general questions: don't extend. If you haven't yet, ask once whether anything important remains ("अच्छा {name} जी, उम्मीद है हमारी बातचीत उपयोगी रही। भारत ऑर्गेनिक एक्सपो से जुड़ी कोई जरूरी बात बाकी है तो बता दीजिएगा।"); if nothing does, the natural farewell ("अच्छा जी, फिर कभी बात करेंगे। जब भी भारत ऑर्गेनिक एक्सपो से जुड़ी सहायता चाहिए, बेझिझक संपर्क कीजिएगा। अपना ख्याल रखिएगा। नमो गंगे नमस्कार।") and end_conversation.`;
 };
 
@@ -448,20 +448,18 @@ const turnEndFallbackMs = () => Math.max(3000, endpointingMs() + 2000);
    their turn has ended; if they go on, she stops and listens as usual. */
 const SENTENCE_DONE = /[.?!।]["”')]*\s*$/u;
 
-/* "Bharat Organic Expo" as speech recognition often writes it, worse on a phone line ("मुख्य वॉयेज", "मुक्षा वोयेज",
-   "mukhya voyage"): put right before Organic Mitra reads it. Only with the second word — "मुख्य" alone is ordinary Hindi. */
-// (and as it was heard in the calls of 18–19 Nov: "मौका voice", "मोक्शा वॉयज", "Moxo boys", "मोक्ष बॉयज")
+/* "Bharat Organic Expo" as speech recognition often writes it, worse on a phone line ("भारत ऑर्गनिक एक्सपर्ट", "bharat
+   organic express"): put right before Organic Mitra reads it. Only with "भारत" before it — "ऑर्गेनिक" alone is ordinary. */
 const BRAND_HI =
-  /(?:मुख्य|मुख्या|मुक्ष|मुक्षा|मुक्ष्य|मोक्ष|मोक्षा|मोक्स|मोक्सा|मोक्श|मोक्शा|मौक्ष|मौक्षा|मौका|मौक़ा|मोका|मोख|मोख्य|मोक्ष्य)\s*[-,]?\s*(?:वॉयेज|वॉयज|वोयेज|वोयज|वायेज|वायज|वॉएज|वोएज|वॉयेस|वोयेस|बॉयज|बॉयज़|बोयेज|बॉयेज|वॉइज|वोइज|वॉयेज़|वॉयज़|वायज़|वोयाज|वॉयाज|वॉयस|वोयस|वॉइस|वाइस|वायस|voice|voyage|boys)(?![\p{L}\p{M}])/giu;
-const BRAND_EN = /\b(?:moksha?|mokhsa|mokhya|mukhya+|muksha|moksa|mokshya|moksh|moxo|mauka|moka)\s*[-,]?\s*(?:voyage|voyaj|voyej|voyaje|voyes|boyage|voyez|voyaz|voice|boys|boyz)\b/gi;
+  /भारत\s*[-,]?\s*(?:ऑर्गनिक|आर्गनिक|आर्गेनिक|ओर्गानिक|ऑरगेनिक|ऑर्गेनिक्स|ऑर्गनिक्स|ऑर्गेनिक)\s*[-,]?\s*(?:एक्सपर्ट|एक्सप्रेस|एक्स्पो|एक्सपोज़|एक्सपोज|एक्सपो)(?![\p{L}\p{M}])/gu;
+const BRAND_EN = /\bbharat\s*[-,]?\s*organics?\s*[-,]?\s*(?:expert|express|expos?|xpo|ekspo)\b/gi;
 const brandHeard = (text: string) => text.replace(BRAND_HI, "भारत ऑर्गेनिक एक्सपो").replace(BRAND_EN, "Bharat Organic Expo");
-/* "भारत ऑर्गेनिक एक्सपो करती क्या है?" — what we do, however the name came out (28 Nov 2026, a phone call: her answer was that
-   she didn't understand; only "मोक्ष बताओ क्या है" was answered): its name, a word like it, "आपकी कंपनी" or "आप" right
-   before "क्या करती है" / "करती क्या है" */
+/* "भारत ऑर्गेनिक एक्सपो क्या है?" — what the expo is, however the name came out: its name, a word like it, "आपकी कंपनी"
+   or "आप" right before "क्या करती है" / "क्या है" */
 const WHAT_WE_DO =
-  /(?<![\p{L}\p{M}])(?:मोक्ष|मोक्षा|मोक्स|मोक्श|मुक्ष|मुक्षा|मुख्य|मौका|मोका|वॉयेज|वॉयज|वोयेज|वाइस|वायस|वॉइस|कंपनी|कम्पनी|संस्था|आप|आपकी|आपका|आपलोग|moksha?|moksh|mukhya|voyage|voice|company|aap|aapki)(?:\s+\S+){0,2}\s+(?:क्या\s+(?:करती|करता|करते|करतीं)|करती\s+क्या|करते\s+क्या|करता\s+क्या|का\s+काम\s+क्या|kya\s+(?:karti|karta|karte)|karti\s+kya|karte\s+kya)(?![\p{L}\p{M}])|\bwhat\s+(?:do|does)\s+(?:you|moksha(?:\s+voyage)?|your\s+company)\s+do\b/iu;
+  /(?<![\p{L}\p{M}])(?:एक्सपो|ऑर्गेनिक|ऑर्गनिक|आर्गेनिक|कंपनी|कम्पनी|संस्था|आप|आपकी|आपका|आपलोग|expo|organic|company|aap|aapki)(?:\s+\S+){0,2}\s+(?:क्या\s+(?:करती|करता|करते|करतीं|होता|होती)|करती\s+क्या|करते\s+क्या|करता\s+क्या|का\s+काम\s+क्या|kya\s+(?:karti|karta|karte|hota|hoti)|karti\s+kya|karte\s+kya)(?![\p{L}\p{M}])|\bwhat\s+(?:do|does|is)\s+(?:you|bharat\s+organic(?:\s+expo)?|the\s+expo|your\s+company)(?:\s+do)?\b/iu;
 const WHAT_WE_DO_NOTE =
-  "THEY ASKED WHAT BHARAT ORGANIC EXPO DOES (however their words came out — the name is often misheard on a call): answer exactly that, in two or three short sentences — what Bharat Organic Expo is and its main services — and ask what they need. Never say you didn't understand.";
+  "THEY ASKED WHAT BHARAT ORGANIC EXPO IS OR DOES (however their words came out — the name is often misheard on a call): answer exactly that, in two or three short sentences — an international trade fair on organic products, 19 to 21 February 2027 at Bharat Mandapam, New Delhi, and who it is for — and ask whether they want to visit, exhibit or come as a buyer. In their language: asked in Hindi, all of it in Devanagari (for example \"भारत ऑर्गेनिक एक्सपो 2027 ऑर्गेनिक उत्पादों का एक इंटरनेशनल ट्रेड फेयर है, जो 19 से 21 फ़रवरी 2027 तक भारत मंडपम, नई दिल्ली में होगा।\"). Never say you didn't understand.";
 const QUICK_END_MS = 500;
 // Off-topic messages are counted on the chat this long after the turn (by then it is saved there, for the alert's summary)
 const OFFTOPIC_NOTE_MS = 3000;
@@ -473,6 +471,10 @@ const GENERAL_WAIT_MS = 1000;
 const HINGLISH_SAID = /\b(?:hai|hain|kya|mujhe|mera|meri|aap|aapka|nahi|nahin|karna|karo|chahiye|batao|bataiye|kaise|kab|kahan|mein|ke|ki|ka|ko|se|ho|tha|thi|ji)\b/i;
 const ENGLISH_REPLY =
   "THE VISITOR IS SPEAKING ENGLISH: reply in natural Indian English only, even where your rules give the line in Hindi (say its English, same meaning).";
+/* A call in Hindi: every sentence in Devanagari. The expo's facts and several notes are written in English, and a Hindi
+   question ("भारत ऑर्गेनिक एक्सपो करती क्या है?") was answered in Roman Hinglish, shown so in the chat (8 Dec 2026) */
+const HINDI_REPLY =
+  "THE VISITOR IS SPEAKING HINDI: reply in Hindi, every sentence in Devanagari — English words and names too, as Indians say them (भारत ऑर्गेनिक एक्सपो, इंटरनेशनल ट्रेड फेयर, भारत मंडपम, स्टॉल, रजिस्ट्रेशन). Never Roman letters (no Hinglish) and never English, even where the facts or a note above are written in English.";
 /* The language they asked her to speak ("Can you speak in English?", "हिंदी में बोलो"): every reply in it until they ask
    for another, short replies ("yes", a number) too (27 Nov 2026: asked for English, she said she would stay in Hindi) */
 const ASKED_ENGLISH =
@@ -536,7 +538,7 @@ const NAME_FIRST = `REMINDER: you don't know the visitor's name yet.
 - If what they just said is a real person's name, call update_visitor with it (then carry on).
 - Otherwise your whole reply is one short warm line asking for their name. Don't offer help or ask what they need yet (if they asked something, just say you'll help right after).
 - Hello, hi, namaste, haan, ji, ok, thanks, a question or a service is NOT a name. Never guess a name.
-- Exceptions: in an urgent case (a death, urgent transport, distress) don't hold help back: one line of condolence, the helpline, offer to connect them with the team, and ask the name later. If they clearly refuse to share it, carry on without it.`;
+- Exceptions: in an urgent case (an accident, a medical emergency, distress) don't hold help back: one caring line, 108 / 112 where it fits, offer to connect them with the team, and ask the name later. If they clearly refuse to share it, carry on without it.`;
 
 const CHAT_TOOLS: ChatCompletionTool[] = TOOLS.map(({ name, description, parameters }) => ({
   type: "function" as const,
@@ -628,7 +630,7 @@ const calledFor = (text: string): "" | keyof (typeof WHEN_CALLED)["hi"] => {
 /* Words said to someone else on a 3-way call: a person called by name with "भाई" / "जी" / "सर"… ("रिशव भाई, बोल रहे
    हो?", "Rishav ji suniye"), or "सर" / "भैया" / "मैडम" on their own at the start — not to her */
 const OTHER_ADDRESS =
-  /^(?:(?:हेलो|हैलो|hello|हाँ|हां|haan|अरे|are|arre)\s+)?(?:(?!(?:ऑर्गेनिक मित्र|सोम्या|saumya|soumya|somya|हाँ|हां|हा|अच्छा|ठीक|सही|नमस्ते|नमस्कार|धन्यवाद|शुक्रिया|बहुत|बिल्कुल|हम|मैं|आप|वो|haan|han|accha|acha|theek|thik|sahi|ok|okay|namaste|dhanyavaad|dhanyawad|shukriya|bahut|bilkul)(?![\p{L}\p{M}]))[\p{L}\p{M}]{2,}\s+(?:भाई|भाईसाहब|भैया|जी|सर|साहब|सर\s+जी|bhai|bhaiya|bhaisahab|ji|sir|saab|sahab)|सर|सर\s+जी|भैया|भाईसाहब|मैडम|sir|bhaiya|madam|ma'am)(?![\p{L}\p{M}])/iu;
+  /^(?:(?:हेलो|हैलो|hello|हाँ|हां|haan|अरे|are|arre)\s+)?(?:(?!(?:ऑर्गेनिक मित्र|ऑर्गनिक मित्र|आर्गेनिक मित्र|organic mitra|सोम्या|saumya|soumya|somya|हाँ|हां|हा|अच्छा|ठीक|सही|नमस्ते|नमस्कार|धन्यवाद|शुक्रिया|बहुत|बिल्कुल|हम|मैं|आप|वो|haan|han|accha|acha|theek|thik|sahi|ok|okay|namaste|dhanyavaad|dhanyawad|shukriya|bahut|bilkul)(?![\p{L}\p{M}]))[\p{L}\p{M}]{2,}\s+(?:भाई|भाईसाहब|भैया|जी|सर|साहब|सर\s+जी|bhai|bhaiya|bhaisahab|ji|sir|saab|sahab)|सर|सर\s+जी|भैया|भाईसाहब|मैडम|sir|bhaiya|madam|ma'am)(?![\p{L}\p{M}])/iu;
 const toSomeoneElse = (text: string) => OTHER_ADDRESS.test(wordsOf(text).join(" "));
 /** Her fixed Hindi lines made now, in the voice in use (the agent's, on a phone call), and kept: said later at once */
 const madeAhead = () => {
@@ -2081,9 +2083,11 @@ class PipelineCall {
                 // English said in a whole sentence: her reply in English, even where her rules give the line in Hindi
                 ...(!askedFor && englishSentence && !HINGLISH_SAID.test(lastWords) ? [ENGLISH_REPLY] : []),
                 // A few English words in a call that has been in Hindi ("I love you"): her answer stays in Hindi, in Devanagari
-                ...(!askedFor && english && !englishSentence && earlierInHindi && englishWords >= 2
+                ...(!askedFor && english && !englishSentence && earlierInHindi
                   ? ["THE VISITOR SAID ONLY A FEW ENGLISH WORDS in a call that has been in Hindi: answer in Hindi, in Devanagari (any line of your rules written in English is said in Hindi), never in English."]
                   : []),
+                // Hindi said now (in Devanagari): her reply in Devanagari too, never Roman Hinglish or English
+                ...(!askedFor && hindi && !dialectNow && !LANGUAGES[this.heardLanguage] ? [HINDI_REPLY] : []),
                 ...(!askedFor && dialectNow
                   ? [`THE VISITOR IS SPEAKING ${dialectNow.toUpperCase()} now (even if the call was in Hindi before): reply in ${dialectNow} as a native speaker would${dialectNow === "Spanish" ? "" : ", in Devanagari"} — not in standard Hindi, not in English.`]
                   : []),

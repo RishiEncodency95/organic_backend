@@ -93,8 +93,8 @@ const HISTORY_LIMIT = 20;
 const WHATSAPP_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const DUPLICATE_ENQUIRY_MS = 24 * 60 * 60 * 1000;
 const CALLBACK_REPEAT_MS = 10 * 60 * 1000;
-const CHATBOT_SERVICE = "Chatbot (Sarthi)";
-const NO_QUESTION_PREFIX = "Started a chat with Sarthi on";
+const CHATBOT_SERVICE = "Chatbot (Organic Mitra)";
+const NO_QUESTION_PREFIX = "Started a chat with Organic Mitra on";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -169,7 +169,7 @@ const sendBlocked = (res: Response, block: { forMs: number | null }) =>
     success: false,
     code: "BLOCKED",
     blockedFor: block.forMs,
-    message: "This chat is blocked. For anything genuine, please call our 24×7 helpline.",
+    message: "This chat is blocked. For anything genuine, please call our helpline.",
   });
 
 /** "hi" when the visitor writes Hindi (Devanagari) or Hinglish */
@@ -2344,7 +2344,7 @@ export const runCallTool = async (
       // Their "no" to the OTP: the call isn't placed without it, said kindly (26 Nov 2026)
       /* Their "no" to the OTP: said only when they refuse in words — the model said it to the code itself, three times
          (30 Nov 2026: "234348" → "मैं आपकी बात समझती हूँ…") */
-      const refused = ` Digits they say (6 of them, together, spaced "2 3 4 3 4 8" or in words) ARE the OTP: call call_me_now with code at once, whatever else they say with it — never answer them with any other line. ONLY if they say in words that they won't give the OTP ("OTP nahi dunga", "nahi bataunga"): never pressure them, and never place or promise the call; say kindly: "मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसके बिना मैं कॉल नहीं जोड़ पाऊँगी। जब आप तैयार हों, OTP बता दीजिए, या अभी बात करने के लिए हमारी चौबीसों घंटे की हेल्पलाइन पर कॉल कर सकते हैं।"`;
+      const refused = ` Digits they say (6 of them, together, spaced "2 3 4 3 4 8" or in words) ARE the OTP: call call_me_now with code at once, whatever else they say with it — never answer them with any other line. ONLY if they say in words that they won't give the OTP ("OTP nahi dunga", "nahi bataunga"): never pressure them, and never place or promise the call; say kindly: "मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसके बिना मैं कॉल नहीं जोड़ पाऊँगी। जब आप तैयार हों, OTP बता दीजिए, या अभी बात करने के लिए हमारी हेल्पलाइन पर कॉल कर सकते हैं।"`;
       const next =
         done.ask === "confirm"
           ? `Ask in one short line: "जी, मैं अभी फ़ोन पर आपकी बात हमारे सीनियर अधिकारी से करवाती हूँ। क्या आपके नंबर, जो ${l} पर खत्म होता है, उसी पर कॉल करूँ?" Their yes: call_me_now with use_saved true. Another number: say it back first ("आपका नंबर … है, सही है?"), and on their yes call_me_now with phone.`
@@ -2396,11 +2396,11 @@ export const runCallTool = async (
         output: {
           ok: false,
           call_now_off: true,
-          next: `A call now isn't possible: ${why}, and without that the call can't be connected. Say sorry kindly in one line, and that to talk right away they can call our 24×7 helpline. Never promise a call.`,
+          next: `A call now isn't possible: ${why}, and without that the call can't be connected. Say sorry kindly in one line, and that to talk right away they can call our helpline. Never promise a call.`,
         },
       };
     return {
-      output: { ok: false, call_now_off: true, next: `A call now isn't possible: ${why}. Say sorry in one line and offer a call back from the team instead (request_callback), or the 24×7 helpline.` },
+      output: { ok: false, call_now_off: true, next: `A call now isn't possible: ${why}. Say sorry in one line and offer a call back from the team instead (request_callback), or the helpline.` },
     };
   }
   // The Sewa packages' details on WhatsApp, on their yes to her offer (chat.packages): to their confirmed number
@@ -2432,19 +2432,19 @@ export const runCallTool = async (
       ...(typeof args.details === "string" && args.details.trim() ? { customText: args.details.trim() } : {}),
     });
     const l = step.last4 || "";
-    const code = ` The code they read out: send_package_details with code. It hasn't come: send_package_details with resend true. They won't give it: say kindly that without it the details can't go on WhatsApp (it keeps their number safe), and name the package pages on our website instead.`;
+    const code = ` The code they read out: send_package_details with code. It hasn't come: send_package_details with resend true. They won't give it: say kindly that without it the details can't go on WhatsApp (it keeps their number safe), and name the matching pages on our website instead.`;
     const next: Record<PackageStep["event"], string> = {
-      sent: `The details have just been sent on WhatsApp to the number ending in ${l}. Say: "जी, मैंने तीनों सेवा पैकेज की पूरी जानकारी आपके WhatsApp नंबर पर (जो ${l} पर खत्म होता है) भेज दी है। आप अपना WhatsApp चेक कर लीजिए। क्या आपको कोई और सहायता चाहिए?" (English: "I've sent the full details of all three Sewa packages to your WhatsApp ending in ${l}. Please check your WhatsApp, and let me know if you need any further help.")`,
+      sent: `The details have just been sent on WhatsApp to the number ending in ${l}. Say: "जी, मैंने एक्सपो की जानकारी आपके WhatsApp नंबर पर (जो ${l} पर खत्म होता है) भेज दी है। आप अपना WhatsApp चेक कर लीजिए। क्या आपको कोई और सहायता चाहिए?" (English: "I've sent the full details of all three Sewa packages to your WhatsApp ending in ${l}. Please check your WhatsApp, and let me know if you need any further help.")`,
       detail_sent: `The details have just been sent on WhatsApp to the number ending in ${l}. Say: "जी, मैंने यह जानकारी आपके WhatsApp नंबर पर (जो ${l} पर खत्म होता है) भेज दी है। आप अपना WhatsApp चेक कर लीजिए। क्या आपको कोई और सहायता चाहिए?" (English: "I've sent those details to your WhatsApp ending in ${l}. Please check your WhatsApp, and let me know if you need any further help.")`,
       already_sent: `They were already sent to the number ending in ${l} a little while ago: say they are already on their WhatsApp, please check it, and ask if they need any further help.`,
-      send_failed: "The WhatsApp could not be sent right now. Say sorry in one line, and name the package pages on our website or offer a call back from the team. Never say it was sent.",
+      send_failed: "The WhatsApp could not be sent right now. Say sorry in one line, and name the matching pages on our website or offer a call back from the team. Never say it was sent.",
       need_number: `No mobile number is saved. Ask: "कृपया अपना 10 अंकों का WhatsApp नंबर बताइए, मैं तुरंत उसी पर जानकारी भेज दूँगी।" Say it back first ("आपका नंबर … है, सही है?"); on their yes call send_package_details with phone.`,
       otp_sent: `NOT SENT YET: a 6-digit OTP was just sent on WhatsApp to the number ending in ${l}, only to confirm the number is theirs. Say: "आपके WhatsApp पर, जो ${l} पर खत्म होता है, एक 6 अंकों का OTP भेजा है — कृपया वह बता दीजिए, पुष्टि होते ही मैं पैकेज की जानकारी भेज दूँगी।"${code}`,
       otp_resent: `A NEW OTP was just sent on WhatsApp (number ending in ${l}): ask them to say the latest code.${code}`,
       otp_expired: `The code they said was right but had expired, so a NEW one was just sent on WhatsApp (number ending in ${l}). Never say it was wrong: "वह OTP पुराना हो गया था — मैंने आपके WhatsApp पर नया OTP भेज दिया है, कृपया नया वाला बता दीजिए।"${code}`,
       otp_wrong: `The OTP they said does NOT match. Say so gently and ask them to check the latest WhatsApp message from Bharat Organic Expo and say the code again.${code}`,
       otp_failed: `The OTP was wrong too often: nothing was sent. Offer a new code (send_package_details with resend true) if they want it.`,
-      otp_not_sent: "No OTP could be sent to confirm the number (or no more today), so the details can't go on WhatsApp now: say sorry in one line and name the package pages on our website instead. Never say it was sent.",
+      otp_not_sent: "No OTP could be sent to confirm the number (or no more today), so the details can't go on WhatsApp now: say sorry in one line and name the matching pages on our website instead. Never say it was sent.",
       otp_waiting: `Still waiting for the OTP sent on WhatsApp to the number ending in ${l}: ask them gently to say it.${code}`,
     };
     return { output: { ok: step.event === "sent" || step.event === "already_sent", step: step.event, next: next[step.event] } };
@@ -2469,7 +2469,7 @@ export const runCallTool = async (
      more time in its last minutes (the website's call and phone calls alike; the website moves its own end with it) */
   if (name === "extend_call") {
     const reason = String(args.reason || "").trim().slice(0, 80) || "-";
-    const offerHelp = `Kindly tell them the call will end in a minute, and offer a call back from the team (request_callback) or the 24×7 helpline${onPhone ? "" : "; they can also carry on by typing in the chat"}, so their need is still taken care of. Don't mention cost; asked about limits, the fair-use line.`;
+    const offerHelp = `Kindly tell them the call will end in a minute, and offer a call back from the team (request_callback) or the helpline${onPhone ? "" : "; they can also carry on by typing in the chat"}, so their need is still taken care of. Don't mention cost; asked about limits, the fair-use line.`;
     if (!(await extensionAllowedByBudget())) {
       logger.info(`Organic Mitra: more call time asked (${reason}), not given: the month's budget is used up (${sessionId})`);
       return { output: { ok: false, next: `No more time can be given to this call. ${offerHelp}` } };

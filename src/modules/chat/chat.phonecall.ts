@@ -142,7 +142,7 @@ const callBlocked = async (sessionId: string, phone: string): Promise<{ ok: fals
     return { ok: false, code: "LIMIT", message: "We have already called this number several times today. Please ask Organic Mitra for a call back instead." };
   // …and so many from one chat in a day (28 Nov 2026)
   if ((await PhoneCall.countDocuments({ fromChat: sessionId, createdAt: { $gt: today } })) >= chatCallsPerChat)
-    return { ok: false, code: "CHAT_LIMIT", message: "Several calls were placed from this chat today. Please call our 24×7 helpline to talk right away." };
+    return { ok: false, code: "CHAT_LIMIT", message: "Several calls were placed from this chat today. Please call our helpline to talk right away." };
   return null;
 };
 /** Today's WhatsApp OTPs used up — for this chat, or for this number (chat.otpLimits): no code sent */
@@ -373,15 +373,15 @@ const WORDS: Record<
     otpResent: (l) => `आपके WhatsApp (…${l}) पर नया OTP भेज दिया है, कृपया वह यहाँ लिखिए।`,
     otpExpired: (l) => `वह OTP पुराना हो गया था (OTP 10 मिनट तक चलता है)। आपके WhatsApp (…${l}) पर नया OTP भेज दिया है, कृपया नया वाला यहाँ लिखिए।`,
     declined: "ठीक है। किसी दूसरे नंबर पर कॉल करूँ तो वह नंबर लिख दीजिए, या बताइए तो मैं आपका कॉल-बैक नोट कर दूँ।",
-    otpNeeded: `मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसकी पुष्टि के बिना मैं कॉल नहीं जोड़ पाऊँगी। जब आप तैयार हों, WhatsApp पर आया OTP यहाँ लिख दीजिए। अभी तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कर सकते हैं।`,
+    otpNeeded: `मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसकी पुष्टि के बिना मैं कॉल नहीं जोड़ पाऊँगी। जब आप तैयार हों, WhatsApp पर आया OTP यहाँ लिख दीजिए। अभी तुरंत बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कर सकते हैं।`,
     otpWrongMax: `यह OTP मेल नहीं खाया। नया OTP चाहिए तो "OTP दोबारा भेजिए" लिखिए — नंबर की पुष्टि होते ही मैं कॉल लगा दूँगी।`,
-    notSent: `माफ़ कीजिए, अभी इस नंबर पर WhatsApp OTP नहीं जा पाया, और नंबर की पुष्टि के बिना मैं कॉल नहीं जोड़ सकती। अगर आपका कोई और नंबर WhatsApp पर है तो वह लिख दीजिए, या तुरंत बात करने के लिए हमारी 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
-    cancelled: `ठीक है, कोई बात नहीं। क्या मैं आपका कॉल-बैक नोट कर दूँ? तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
-    notVerified: `माफ़ कीजिए, आपके नंबर की पुष्टि नहीं हो पाई, और पुष्टि के बिना मैं कॉल नहीं जोड़ सकती। तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
+    notSent: `माफ़ कीजिए, अभी इस नंबर पर WhatsApp OTP नहीं जा पाया, और नंबर की पुष्टि के बिना मैं कॉल नहीं जोड़ सकती। अगर आपका कोई और नंबर WhatsApp पर है तो वह लिख दीजिए, या तुरंत बात करने के लिए हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
+    cancelled: `ठीक है, कोई बात नहीं। क्या मैं आपका कॉल-बैक नोट कर दूँ? तुरंत बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
+    notVerified: `माफ़ कीजिए, आपके नंबर की पुष्टि नहीं हो पाई, और पुष्टि के बिना मैं कॉल नहीं जोड़ सकती। तुरंत बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
     placed: (l) => `जी, ठीक है — मैं आपकी कॉल लगवा रही हूँ। आपके फ़ोन (…${l}) पर दस-पंद्रह सेकंड में हमारी कॉल आएगी, कृपया उठाइए। वहीं मैं आपको हमारे सीनियर अधिकारी से जोड़ दूँगी।`,
     busy: "आपके नंबर पर अभी-अभी हमारी कॉल जा चुकी है, इसलिए दोबारा तुरंत कॉल नहीं लग सकती। क्या मैं आपका कॉल-बैक नोट कर दूँ?",
-    unavailable: `माफ़ कीजिए, अभी हमारे सीनियर अधिकारी फ़ोन पर उपलब्ध नहीं हैं। क्या मैं आपका कॉल-बैक नोट कर दूँ? तुरंत बात करनी हो तो 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
-    limit: `माफ़ कीजिए, आज के लिए यहाँ से कॉल और OTP की सीमा पूरी हो चुकी है, इसलिए अभी मैं कॉल नहीं जोड़ सकती। तुरंत बात करनी हो तो हमारी 24×7 हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
+    unavailable: `माफ़ कीजिए, अभी हमारे सीनियर अधिकारी फ़ोन पर उपलब्ध नहीं हैं। क्या मैं आपका कॉल-बैक नोट कर दूँ? तुरंत बात करनी हो तो हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
+    limit: `माफ़ कीजिए, आज के लिए यहाँ से कॉल और OTP की सीमा पूरी हो चुकी है, इसलिए अभी मैं कॉल नहीं जोड़ सकती। तुरंत बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए।`,
   },
   hinglish: {
     confirm: (l) => `Ji, main abhi phone par aapki baat hamare senior adhikari se karwati hoon. Kya aapke number …${l} par hi call karoon? "Haan" likhiye, ya doosra number likh dijiye.`,
@@ -392,15 +392,15 @@ const WORDS: Record<
     otpResent: (l) => `Aapke WhatsApp (…${l}) par naya OTP bhej diya hai, kripya woh yahan likhiye.`,
     otpExpired: (l) => `Woh OTP purana ho gaya tha (OTP 10 minute tak chalta hai). Aapke WhatsApp (…${l}) par naya OTP bhej diya hai, kripya naya wala yahan likhiye.`,
     declined: "Theek hai. Kisi doosre number par call karoon to woh number likh dijiye, ya bataiye to main aapka callback note kar doon.",
-    otpNeeded: `Main aapki baat samajhti hoon. Yeh OTP sirf yeh pakka karne ke liye hai ki number aapka hi hai — aapki suraksha ke liye, iski pushti ke bina main call nahi jod paungi. Jab aap taiyaar hon, WhatsApp par aaya OTP yahan likh dijiye. Abhi turant baat karni ho to hamari 24×7 helpline ${CONTACT.helpline} par call kar sakte hain.`,
+    otpNeeded: `Main aapki baat samajhti hoon. Yeh OTP sirf yeh pakka karne ke liye hai ki number aapka hi hai — aapki suraksha ke liye, iski pushti ke bina main call nahi jod paungi. Jab aap taiyaar hon, WhatsApp par aaya OTP yahan likh dijiye. Abhi turant baat karni ho to hamari helpline ${CONTACT.helpline} par call kar sakte hain.`,
     otpWrongMax: `Yeh OTP match nahi hua. Naya OTP chahiye to "OTP dobara bhejiye" likhiye — number ki pushti hote hi main call laga doongi.`,
-    notSent: `Maaf kijiye, abhi is number par WhatsApp OTP nahi ja paya, aur number ki pushti ke bina main call nahi jod sakti. Agar aapka koi aur number WhatsApp par hai to woh likh dijiye, ya turant baat karne ke liye hamari 24×7 helpline ${CONTACT.helpline} par call kijiye.`,
-    cancelled: `Theek hai, koi baat nahin. Kya main aapka callback note kar doon? Turant baat karni ho to hamari 24×7 helpline ${CONTACT.helpline} par call kijiye.`,
-    notVerified: `Maaf kijiye, aapke number ki pushti nahi ho paayi, aur pushti ke bina main call nahi jod sakti. Turant baat karni ho to hamari 24×7 helpline ${CONTACT.helpline} par call kijiye.`,
+    notSent: `Maaf kijiye, abhi is number par WhatsApp OTP nahi ja paya, aur number ki pushti ke bina main call nahi jod sakti. Agar aapka koi aur number WhatsApp par hai to woh likh dijiye, ya turant baat karne ke liye hamari helpline ${CONTACT.helpline} par call kijiye.`,
+    cancelled: `Theek hai, koi baat nahin. Kya main aapka callback note kar doon? Turant baat karni ho to hamari helpline ${CONTACT.helpline} par call kijiye.`,
+    notVerified: `Maaf kijiye, aapke number ki pushti nahi ho paayi, aur pushti ke bina main call nahi jod sakti. Turant baat karni ho to hamari helpline ${CONTACT.helpline} par call kijiye.`,
     placed: (l) => `Ji, theek hai — main aapki call lagwa rahi hoon. Aapke phone (…${l}) par das-pandrah second mein hamari call aayegi, kripya uthaiye. Wahin main aapko hamare senior adhikari se jod doongi.`,
     busy: "Aapke number par abhi-abhi hamari call ja chuki hai, isliye dobara turant call nahi lag sakti. Kya main aapka callback note kar doon?",
-    unavailable: `Maaf kijiye, abhi hamare senior adhikari phone par uplabdh nahin hain. Kya main aapka callback note kar doon? Turant baat karni ho to 24×7 helpline ${CONTACT.helpline} par call kijiye.`,
-    limit: `Maaf kijiye, aaj ke liye yahan se call aur OTP ki seema poori ho chuki hai, isliye abhi main call nahi jod sakti. Turant baat karni ho to hamari 24×7 helpline ${CONTACT.helpline} par call kijiye.`,
+    unavailable: `Maaf kijiye, abhi hamare senior adhikari phone par uplabdh nahin hain. Kya main aapka callback note kar doon? Turant baat karni ho to helpline ${CONTACT.helpline} par call kijiye.`,
+    limit: `Maaf kijiye, aaj ke liye yahan se call aur OTP ki seema poori ho chuki hai, isliye abhi main call nahi jod sakti. Turant baat karni ho to hamari helpline ${CONTACT.helpline} par call kijiye.`,
   },
   en: {
     confirm: (l) => `Sure, I'll connect you with our senior officer on the phone right now. Shall I call you on your number ending …${l}? Type "yes", or type another number.`,
@@ -411,15 +411,15 @@ const WORDS: Record<
     otpResent: (l) => `I've sent a new OTP on WhatsApp to …${l}. Please type it here.`,
     otpExpired: (l) => `That OTP had expired (an OTP is good for 10 minutes). I've sent a new one on WhatsApp to …${l} — please type the new one here.`,
     declined: "Alright. Type another number if I should call that one, or tell me and I'll note a call back instead.",
-    otpNeeded: `I understand. This OTP only confirms that the number is yours — for your safety, I can't connect the call without it. Whenever you're ready, type the OTP you received on WhatsApp here. To talk right away, you can call our 24×7 helpline ${CONTACT.helpline}.`,
+    otpNeeded: `I understand. This OTP only confirms that the number is yours — for your safety, I can't connect the call without it. Whenever you're ready, type the OTP you received on WhatsApp here. To talk right away, you can call our helpline ${CONTACT.helpline}.`,
     otpWrongMax: `That OTP doesn't match. Type "resend" for a new one — I'll place the call as soon as the number is confirmed.`,
-    notSent: `Sorry, the WhatsApp OTP couldn't be sent to this number just now, and I can't connect the call without confirming the number. If you have another number on WhatsApp, type it here, or call our 24×7 helpline ${CONTACT.helpline} to talk right away.`,
-    cancelled: `Alright, no problem. Shall I note a call back instead? To talk right away, call our 24×7 helpline ${CONTACT.helpline}.`,
-    notVerified: `Sorry, your number couldn't be confirmed, and I can't connect the call without that. To talk right away, call our 24×7 helpline ${CONTACT.helpline}.`,
+    notSent: `Sorry, the WhatsApp OTP couldn't be sent to this number just now, and I can't connect the call without confirming the number. If you have another number on WhatsApp, type it here, or call our helpline ${CONTACT.helpline} to talk right away.`,
+    cancelled: `Alright, no problem. Shall I note a call back instead? To talk right away, call our helpline ${CONTACT.helpline}.`,
+    notVerified: `Sorry, your number couldn't be confirmed, and I can't connect the call without that. To talk right away, call our helpline ${CONTACT.helpline}.`,
     placed: (l) => `Alright — I'm placing your call. Our call will reach your phone (…${l}) in ten to fifteen seconds; please pick it up. I'll connect you to our senior officer there.`,
     busy: "We called your number just now, so another call can't be placed right away. Shall I note a call back instead?",
-    unavailable: `Sorry, our senior officers can't take a call right now. Shall I note a call back instead? To talk right away, call our 24×7 helpline ${CONTACT.helpline}.`,
-    limit: `Sorry, today's limit for calls and OTPs from here has been reached, so I can't connect the call right now. To talk right away, call our 24×7 helpline ${CONTACT.helpline}.`,
+    unavailable: `Sorry, our senior officers can't take a call right now. Shall I note a call back instead? To talk right away, call our helpline ${CONTACT.helpline}.`,
+    limit: `Sorry, today's limit for calls and OTPs from here has been reached, so I can't connect the call right now. To talk right away, call our helpline ${CONTACT.helpline}.`,
   },
 };
 

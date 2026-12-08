@@ -18,13 +18,13 @@ export const MEMORY_EVERY = 3;
 const MESSAGES_READ = 40;
 const FIELDS: (keyof CaseMemory)[] = ["need", "urgency", "location", "preferences", "summary", "conclusion", "pending", "nextAction", "consent"];
 
-const SYSTEM = `You keep the case notes of a Bharat Organic Expo website conversation (funeral, last rites, rituals, advance planning
-and repatriation services). Read the conversation and the previous notes and return updated notes as JSON with exactly
+const SYSTEM = `You keep the case notes of a Bharat Organic Expo website or phone conversation (an international trade fair on organic
+products: visitor registration, stalls for exhibitors, buyer passes and B2B meetings, MSME support, sponsorship). Read the conversation and the previous notes and return updated notes as JSON with exactly
 these string keys (empty string when unknown):
-- need: the service(s) the visitor wants, in a few words
-- urgency: "urgent" (a death has happened / immediate need), "planning" or "information"
-- location: relevant city / country (e.g. "Max Vaishali → Ghaziabad", "London → Delhi")
-- preferences: dates, family tradition, language, budget or other wishes the visitor stated
+- need: what the visitor wants (visit, a stall, a buyer pass, sponsorship…), with their role and product category, in a few words
+- urgency: "urgent" (an immediate problem or emergency), "planning" or "information"
+- location: their city / country (e.g. "Jaipur", "Dubai → New Delhi")
+- preferences: stall size or type, number of people, company, language, budget or other wishes the visitor stated
 - summary: 1–3 short factual sentences of what the conversation was about
 - conclusion: what was explained, chosen or confirmed
 - pending: open questions, documents or decisions still to come

@@ -292,11 +292,11 @@ const NOT_A_NAME = new Set(
     "हाँ हां हा जी हम्म नहीं ना ठीक है सही अच्छा बिल्कुल ओके हेलो हैलो हलो हाय नमस्ते नमस्कार प्रणाम धन्यवाद शुक्रिया सर " +
     "मैडम सुनिए सुनो बताइए बताओ क्या कौन कैसे कब कहाँ क्यों मैं मेरा मेरी मुझे हम आप तुम वो यह ये नाम " +
     "पापा पिताजी पिता मम्मी माँ माता माताजी भाई बहन बेटा बेटी दादा दादी नाना नानी चाचा चाची मामा मामी पति पत्नी दोस्त बाबूजी " +
-    "अंतिम संस्कार अस्थि विसर्जन पिंडदान श्राद्ध एम्बुलेंस पैकेज सेवा बुकिंग कॉल " +
+    "एक्सपो स्टॉल रजिस्ट्रेशन बायर पास एम्बुलेंस पैकेज सेवा बुकिंग कॉल " +
     "haan han ha ji hmm nahi nahin na theek thik hai sahi achha acha accha bilkul ok okay hello hi hey namaste namaskar " +
     "dhanyavaad dhanyawad shukriya thanks thank you sir madam yes no sunie suno bataiye batao kya kaun kaise kab kahan kyun " +
     "main mera meri mujhe hum aap tum papa pitaji mummy maa bhai behen beta beti dada dadi nana nani dost name naam " +
-    "ambulance package booking call service " +
+    "expo stall registration buyer pass ambulance package booking call service " +
     // a greeting is no one's name either (18 Nov: "Good morning" was answered "धन्यवाद, गुड जी")
     "good morning evening afternoon night गुड मॉर्निंग इवनिंग आफ्टरनून नाइट सुप्रभात शुभ प्रभात " +
     // how someone is ("मैं परेशान हूँ" said to the question for their name is not a name: 24 Nov 2026)
@@ -421,12 +421,12 @@ const TAIL = "(?:\\s+(?:जी|ji|ना|न|na|ना\\s+जी|क्या|ky
 // Her name before or after it ("ऑर्गेनिक मित्र, सुन रही हो?", "सुन रही हो ऑर्गेनिक मित्र जी?"), as Deepgram writes it
 // (and as callers say it: "सुम्या", "सोमिया", "सौमया", "Sumya", "Soumiya" — 28 Nov 2026)
 const HER_NAME =
-  "(?:ऑर्गेनिक मित्र|सोम्या|सौमिया|शौम्या|सौम्य|सुम्या|सुमया|सुमिया|सोमिया|सोमया|सौमया|सौम्मया|शोम्या|saumya|somya|soumya|somiya|sumya|soumiya|saumiya|somaya|saumaya)(?:\\s+(?:जी|ji))?";
+  "(?:ऑर्गेनिक मित्र|ऑर्गनिक मित्र|आर्गेनिक मित्र|ऑर्गेनिक मित्रा|organic mitra|organic mitr|mitra ji|saumya|somya|soumya|somiya|sumya|soumiya|saumiya|somaya|saumaya)(?:\\s+(?:जी|ji))?";
 // (…in Roman letters too: "sun rahi ho", "awaaz aa rahi hai", "sunai de raha hai")
 const ROMAN = "(?:kya\\s+)?(?:aap\\s+|tum\\s+)?(?:mujhe\\s+)?sun\\s+(?:pa\\s+)?(?:rahi|rhi|rahe|rhe)\\s+(?:ho|hai|hain|h)|(?:kya\\s+)?(?:meri\\s+)?(?:awaaz|awaz|aawaz|aawaaz)\\s+aa\\s+(?:rahi|rhi)\\s+(?:hai|h)|sunai\\s+de\\s+(?:raha|rha|rahi|rhi)\\s+(?:hai|h)";
 const CHECKING_IN = [
   // "Hello", "hello hello", "हेलो जी", "हैलो ऑर्गेनिक मित्र"
-  new RegExp(`^(?:${HELLO}\\s*){1,3}(?:जी|ji|मैडम|madam|maam|ma'am|ऑर्गेनिक मित्र|saumya)?${TAIL}$`, "u"),
+  new RegExp(`^(?:${HELLO}\\s*){1,3}(?:जी|ji|मैडम|madam|maam|ma'am|ऑर्गेनिक मित्र|organic mitra|saumya)?${TAIL}$`, "u"),
   // "सुन रही हो?", "क्या आप मुझे सुन पा रही हैं", "आवाज़ आ रही है?", "सुनाई दे रहा है?", "आप हैं?", "are you there", "can you hear me"
   new RegExp(
     `^(?:${HELLO}\\s*){0,3}(?:${HER_NAME}\\s+)?(?:${ROMAN}|(?:क्या\\s+)?(?:आप\\s+|तुम\\s+)?(?:मुझे\\s+|मेरी\\s+बात\\s+|मेरी\\s+आवाज़\\s+|मेरी\\s+आवाज\\s+)?सुन\\s+(?:पा\\s+)?(?:रही|रहे|रहीं)\\s+(?:हो|हैं|है|हों)|(?:क्या\\s+)?(?:मेरी\\s+|आपको\\s+|तुम्हें\\s+)?(?:आवाज़|आवाज)\\s+आ\\s+रही\\s+(?:है|हैं)|(?:क्या\\s+)?(?:आपको\\s+|तुम्हें\\s+)?(?:मेरी\\s+)?(?:बात\\s+|आवाज़\\s+|आवाज\\s+)?सुनाई\\s+(?:दे|पड़)\\s+(?:रहा|रही)\\s+(?:है|हैं)|(?:क्या\\s+)?(?:आप|तुम)\\s+(?:वहाँ\\s+|वहां\\s+|लाइन\\s+पर\\s+)?(?:हो|हैं)|हो\\s+क्या|कहाँ\\s+(?:गई|गईं|गए|हो)|कहां\\s+(?:गई|गईं|गए|हो)|कोई\\s+है|are\\s+you\\s+(?:there|listening|hearing\\s+me)|you\\s+there|can\\s+you\\s+hear\\s+me|do\\s+you\\s+hear\\s+me)${TAIL}$`,

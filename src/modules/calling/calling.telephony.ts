@@ -72,7 +72,7 @@ export const PROVIDERS: Record<TelephonyProvider, ProviderSpec> = {
       { key: "baseUrl", label: "ARI base URL", required: true, placeholder: "http://asterisk.example.com:8088" },
       { key: "username", label: "ARI username", required: true, help: "Matches the section name in ari.conf." },
       { key: "password", label: "ARI password", secret: true, required: true },
-      { key: "appName", label: "Stasis application name", placeholder: "moksha" },
+      { key: "appName", label: "Stasis application name", placeholder: "bharat-organic-expo" },
       { key: "websocketName", label: "websocket_client.conf connection name", help: "Used for externalMedia." },
       {
         key: "dialString",
@@ -313,7 +313,7 @@ export const connectIncoming = async (numberId: string) => {
   try {
     if (appId) await updateApplication(account, appId, { answerUrl: urls.answer, hangupUrl: urls.hangup });
     else {
-      appId = await createApplication(account, { name: `moksha-voyage-calls-${String(config._id).slice(-6)}`, answerUrl: urls.answer, hangupUrl: urls.hangup });
+      appId = await createApplication(account, { name: `bharat-organic-expo-calls-${String(config._id).slice(-6)}`, answerUrl: urls.answer, hangupUrl: urls.hangup });
       await TelephonyConfig.updateOne({ _id: config._id }, { $set: { "settings.applicationId": appId } });
     }
     await linkNumber(account, number.number, appId);
