@@ -1,10 +1,10 @@
 import { logger } from "../utils/logger";
 
 /*
- * WhatsApp has two providers, always in this order and no other:
- *   1. AiSensy (AISENSY_API_KEY): an approved template (campaign) with its values.
- *   2. Opus (OPUS_API_KEY): a plain-text message, used only when AiSensy cannot send: no AiSensy key, no campaign set for
- *      the message, or AiSensy rejected / could not be reached. Same API as the IHWE project (api.opustechnology.in).
+ * WhatsApp has two providers, always in this order and no other (the team's choice, 9 Dec 2026 — Opus first):
+ *   1. Opus (OPUS_API_KEY): a plain-text message. Same API as the IHWE project (api.opustechnology.in).
+ *   2. AiSensy (AISENSY_API_KEY): an approved template (campaign) with its values, used only when Opus cannot send:
+ *      no OPUS_API_KEY, no plain-text wording for this message, or Opus rejected / could not be reached.
  */
 
 const AISENSY_URL = "https://backend.aisensy.com/campaign/t1/api/v2";
@@ -21,11 +21,11 @@ export const toWhatsAppNumber = (phone: string): string => {
 const aisensyKey = () => (process.env.AISENSY_API_KEY || "").trim();
 const opusKey = () => (process.env.OPUS_API_KEY || "").trim();
 
-/** True when Opus can be used as the fallback (OPUS_API_KEY is set) */
+/** True when Opus (the primary provider) is configured */
 export const opusConfigured = () => !!opusKey();
 /** Which way a WhatsApp with this campaign goes now (admin → WhatsApp Templates), as sendWhatsAppTemplate decides */
 export const whatsappRoute = (campaignName: string): "aisensy" | "opus" | "none" =>
-  aisensyKey() && campaignName.trim() ? "aisensy" : opusConfigured() ? "opus" : "none";
+  opusConfigured() ? "opus" : aisensyKey() && campaignName.trim() ? "aisensy" : "none";
 
 /**
  * Sends a plain-text WhatsApp through Opus. Returns { ok, error } instead of throwing.
@@ -99,38 +99,75 @@ const sendAisensyTemplate = async (opts: {
 };
 
 /**
- * Sends a WhatsApp message: the AiSensy campaign first; when AiSensy cannot send it (no AISENSY_API_KEY, no campaign name,
- * or rejected), `opusText` through Opus. Leave `opusText` out to try AiSensy only (e.g. the admin's test of a campaign).
- * Returns false instead of throwing, so a WhatsApp failure never breaks the caller.
+ * Sends a WhatsApp message: `opusText` through Opus first; when Opus cannot send it (no OPUS_API_KEY, no plain-text
+ * wording given, or rejected), the AiSensy campaign instead. Leave `opusText` out to try AiSensy only (e.g. the
+ * admin's test of a campaign). Returns false instead of throwing, so a WhatsApp failure never breaks the caller.
  */
 export const sendWhatsAppTemplate = async (opts: {
-  /** the AiSensy campaign ("" when none is set: straight to Opus) */
+  /** the AiSensy campaign ("" when none is set: nothing left to try once Opus can't send it) */
   campaignName: string;
   phone: string;
   userName: string;
   templateParams: string[];
   source: string;
-  /** the same message as plain text, for Opus */
+  /** the same message as plain text, for Opus (tried first) */
   opusText?: string;
-  /** an Authentication (OTP) template: the code, repeated in its copy-code button */
+  /** an Authentication (OTP) template: the code, repeated in AiSensy's copy-code button */
   otpButton?: string;
 }): Promise<boolean> => {
   const label = opts.campaignName || opts.source;
 
-  if (aisensyKey() && opts.campaignName) {
-    const aisensy = await sendAisensyTemplate(opts);
-    if (aisensy.ok) return true;
-    logger.warn(aisensy.error ?? `WhatsApp "${label}" not sent through AiSensy`);
+  if (opts.opusText && opusConfigured()) {
+    const opus = await sendOpusText({ phone: opts.phone, text: opts.opusText, label });
+    if (opus.ok) return true;
+    logger.warn(opus.error ?? `WhatsApp "${label}" not sent through Opus`);
   } else {
-    logger.info(`WhatsApp "${label}": AiSensy skipped (${aisensyKey() ? "no campaign name" : "AISENSY_API_KEY is not set"})`);
+    logger.info(`WhatsApp "${label}": Opus skipped (${opts.opusText ? "OPUS_API_KEY is not set" : "no plain-text wording given"})`);
   }
 
-  if (!opts.opusText) return false;
-  if (!opusConfigured()) {
-    logger.warn(`WhatsApp "${label}" not sent: AiSensy could not send it and OPUS_API_KEY is not set`);
+  if (!aisensyKey() || !opts.campaignName) {
+    logger.warn(`WhatsApp "${label}" not sent: Opus could not send it and ${aisensyKey() ? "no campaign name is set" : "AISENSY_API_KEY is not set"}`);
     return false;
   }
-  const opus = await sendOpusText({ phone: opts.phone, text: opts.opusText, label });
-  if (!opus.ok) logger.warn(`WhatsApp "${label}" not sent through Opus either: ${opus.error}`);
-  return opus.ok;
+  const aisensy = await sendAisensyTemplate(opts);
+  if (!aisensy.ok) logger.warn(aisensy.error ?? `WhatsApp "${label}" not sent through AiSensy either`);
+  return aisensy.ok;
+};
+
+/**
+ * Sends a WhatsApp OTP: Opus (plain text) first, then AiSensy's Authentication campaign when Opus cannot send it (no
+ * OPUS_API_KEY, or it failed). Meta's Authentication templates need the same code repeated in their copy-code
+ * button, so AiSensy gets it as `otp` too. Returns { accepted, error } instead of throwing — used by both OTP
+ * services (chat and website forms) so the two never drift out of step on which provider goes first.
+ */
+export const sendOtpWhatsApp = async (opts: {
+  phone: string;
+  otp: string;
+  name?: string;
+  /** AiSensy's campaign (admin → Message Templates → WhatsApp → Mobile Verification Code); "" skips AiSensy */
+  campaignName: string;
+  /** the plain-text wording for Opus, with {{otp}} already filled in */
+  opusText: string;
+  source: string;
+}): Promise<{ accepted: boolean; error: string | null }> => {
+  if (opusConfigured()) {
+    const opus = await sendOpusText({ phone: opts.phone, text: opts.opusText, label: "OTP" });
+    if (opus.ok) return { accepted: true, error: null };
+    logger.warn(`WhatsApp OTP: Opus could not send it (${opus.error}); trying AiSensy...`);
+  }
+  if (!aisensyKey() || !opts.campaignName) {
+    return {
+      accepted: false,
+      error: opusConfigured() ? "Opus could not send the WhatsApp OTP, and no AiSensy campaign is set." : "WhatsApp is not configured (OPUS_API_KEY / AISENSY_API_KEY).",
+    };
+  }
+  const aisensy = await sendAisensyTemplate({
+    campaignName: opts.campaignName,
+    phone: opts.phone,
+    userName: opts.name || "User",
+    templateParams: [opts.otp],
+    source: opts.source,
+    otpButton: opts.otp,
+  });
+  return { accepted: aisensy.ok, error: aisensy.ok ? null : (aisensy.error ?? "AiSensy could not send the WhatsApp OTP.") };
 };
