@@ -40,10 +40,6 @@ const startServer = async (): Promise<void> => {
     startCampaignWorker();
     // AI Calling → Calling Settings: recordings older than the retention period are deleted (Plivo too)
     startRecordingSweep();
-    // Infrastructure module (opt-in): indexes + the lease-locked background sweep
-    if (process.env.INFRASTRUCTURE_ENABLED === "true") {
-      await (await import("./src/modules/infrastructure/infra.init")).initInfrastructure();
-    }
 
     const server = app.listen(env.PORT, () => {
       // ─── Startup Status ───────────────────────────────
