@@ -9,6 +9,6 @@ export const getMsmeFeatureStripService = async () => {
 };
 
 export const updateMsmeFeatureStripService = async (payload: any) => {
-  const data = await MsmeFeatureStrip.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmeFeatureStrip.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

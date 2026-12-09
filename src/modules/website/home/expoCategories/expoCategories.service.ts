@@ -90,7 +90,7 @@ export const updateExpoCategoriesService = async (payload: any, files?: any) => 
   }
 
   const data = await ExpoCategories.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });

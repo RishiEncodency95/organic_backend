@@ -154,7 +154,7 @@ export const updateSponsorsAndAttendService = async (payload: any, files?: any) 
   }
 
   const data = await SponsorsAndAttend.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

@@ -74,7 +74,7 @@ export const getAwardsNominationStepsService = async () => {
     data = await AwardsNominationSteps.findOneAndUpdate(
       {},
       { $set: { steps: DEFAULT_STEPS, items: DEFAULT_STEPS } },
-      { new: true }
+      { returnDocument: "after" }
     );
   }
   return data;
@@ -104,7 +104,7 @@ export const updateAwardsNominationStepsService = async (payload: any) => {
   }
 
   const data = await AwardsNominationSteps.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

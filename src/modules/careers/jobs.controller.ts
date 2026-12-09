@@ -370,7 +370,7 @@ export const updateAdminJob = async (req: Request, res: Response): Promise<void>
       updateData.slug = await uniqueSlug(baseSlug, id);
     }
 
-    const updated = await Job.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+    const updated = await Job.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
     if (!updated) {
       res.status(404).json({ success: false, message: "Job not found" });
       return;

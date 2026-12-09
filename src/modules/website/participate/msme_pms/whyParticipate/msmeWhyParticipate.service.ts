@@ -9,6 +9,6 @@ export const getMsmeWhyParticipateService = async () => {
 };
 
 export const updateMsmeWhyParticipateService = async (payload: any) => {
-  const data = await MsmeWhyParticipate.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmeWhyParticipate.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

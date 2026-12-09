@@ -32,7 +32,7 @@ export const updateHomeVideosService = async (payload: any, files?: any) => {
   }
 
   const data = await HomeVideos.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

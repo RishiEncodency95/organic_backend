@@ -23,7 +23,7 @@ export const getAwardsCtaService = async () => {
 
 export const updateAwardsCtaService = async (payload: any) => {
   const data = await AwardsCta.findOneAndUpdate({}, payload, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

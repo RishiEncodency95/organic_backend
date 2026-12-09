@@ -74,7 +74,7 @@ export const updateBuyerEnquiryStatusService = async (id: string, status: unknow
   if (!BUYER_ENQUIRY_STATUSES.includes(status as any)) {
     throw ApiError.badRequest(`Status must be one of: ${BUYER_ENQUIRY_STATUSES.join(", ")}`);
   }
-  const enquiry = await BuyerEnquiry.findByIdAndUpdate(id, { status }, { new: true, runValidators: true });
+  const enquiry = await BuyerEnquiry.findByIdAndUpdate(id, { status }, { returnDocument: "after", runValidators: true });
   if (!enquiry) throw ApiError.notFound("Buyer enquiry not found.");
   return enquiry;
 };

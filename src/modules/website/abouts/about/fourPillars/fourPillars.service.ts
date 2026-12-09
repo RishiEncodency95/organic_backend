@@ -36,7 +36,7 @@ export const updateFourPillarsService = async (payload: any, files?: any) => {
   }
 
   const data = await FourPillars.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

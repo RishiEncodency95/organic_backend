@@ -22,7 +22,7 @@ export const updateWhyExhibitTestimonialsService = async (payload: any) => {
   const data = await WhyExhibitTestimonials.findOneAndUpdate(
     {},
     { testimonials: Array.isArray(testimonials) ? testimonials : [] },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   );
   return data;
 };

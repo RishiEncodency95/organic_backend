@@ -35,7 +35,7 @@ export const getBuyerSellerMeetWhoCanParticipateService = async () => {
 
 export const updateBuyerSellerMeetWhoCanParticipateService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetWhoCanParticipate.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await BuyerSellerMeetWhoCanParticipate.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getBuyerSellerMeetWhoCanParticipateByIdService = async (id: string)
 
 export const updateBuyerSellerMeetWhoCanParticipateByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetWhoCanParticipate.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await BuyerSellerMeetWhoCanParticipate.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Buyer Seller Meet Who Can Participate not found");
   return data;
 };

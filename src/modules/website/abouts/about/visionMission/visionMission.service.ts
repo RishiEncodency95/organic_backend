@@ -27,7 +27,7 @@ export const updateVisionMissionService = async (payload: any) => {
   }
 
   const data = await VisionMission.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

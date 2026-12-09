@@ -10,7 +10,7 @@ export const getExhibitorListHeaderService = async () => {
 };
 
 export const updateExhibitorListHeaderService = async (payload: any) => {
-  const data = await ExhibitorListHeader.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await ExhibitorListHeader.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -29,7 +29,7 @@ export const getExhibitorListHeaderByIdService = async (id: string) => {
 };
 
 export const updateExhibitorListHeaderByIdService = async (id: string, payload: any) => {
-  const data = await ExhibitorListHeader.findByIdAndUpdate(id, payload, { new: true });
+  const data = await ExhibitorListHeader.findByIdAndUpdate(id, payload, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Exhibitor List Header not found");
   return data;
 };

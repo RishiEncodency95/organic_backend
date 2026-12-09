@@ -35,7 +35,7 @@ export const getCategoryLogisticsService = async () => {
 
 export const updateCategoryLogisticsService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryLogistics.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryLogistics.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryLogisticsByIdService = async (id: string) => {
 
 export const updateCategoryLogisticsByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryLogistics.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryLogistics.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Logistics not found");
   return data;
 };

@@ -65,7 +65,7 @@ export const updateGalleryHeroService = async (payload: any) => {
   if (payload.image !== undefined) updateData.rightImage = payload.image;
 
   const data = await GalleryHero.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
 

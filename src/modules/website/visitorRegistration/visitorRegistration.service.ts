@@ -191,7 +191,7 @@ export const updateVisitorStatusService = async (id: string, status: unknown, by
   const doc = await VisitorRegistration.findByIdAndUpdate(
     id,
     { status, statusUpdatedBy: by, statusUpdatedAt: new Date() },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).select("-details");
   if (!doc) throw ApiError.notFound("Visitor registration not found.");
   return doc;

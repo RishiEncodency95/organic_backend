@@ -39,7 +39,7 @@ export const getWhyExhibitBuyersService = async () => {
 
 export const updateWhyExhibitBuyersService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyExhibitBuyers.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await WhyExhibitBuyers.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -60,7 +60,7 @@ export const getWhyExhibitBuyersByIdService = async (id: string) => {
 
 export const updateWhyExhibitBuyersByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyExhibitBuyers.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyExhibitBuyers.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Exhibit Buyers data not found");
   return data;
 };

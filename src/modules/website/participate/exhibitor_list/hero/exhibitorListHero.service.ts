@@ -33,7 +33,7 @@ export const getExhibitorListHeroService = async () => {
 
 export const updateExhibitorListHeroService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await ExhibitorListHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await ExhibitorListHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -54,7 +54,7 @@ export const getExhibitorListHeroByIdService = async (id: string) => {
 
 export const updateExhibitorListHeroByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await ExhibitorListHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await ExhibitorListHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Exhibitor List Hero not found");
   return data;
 };

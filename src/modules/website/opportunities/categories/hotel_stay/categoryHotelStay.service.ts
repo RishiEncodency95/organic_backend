@@ -35,7 +35,7 @@ export const getCategoryHotelStayService = async () => {
 
 export const updateCategoryHotelStayService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryHotelStay.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryHotelStay.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryHotelStayByIdService = async (id: string) => {
 
 export const updateCategoryHotelStayByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryHotelStay.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryHotelStay.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Hotel Stay not found");
   return data;
 };

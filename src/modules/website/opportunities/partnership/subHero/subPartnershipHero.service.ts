@@ -79,6 +79,6 @@ export const updateSubPartnershipHeroService = async (slug: string, payload: any
   return SubPartnershipHero.findOneAndUpdate(
     { slug },
     { $set: update, $setOnInsert: { slug } },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   );
 };

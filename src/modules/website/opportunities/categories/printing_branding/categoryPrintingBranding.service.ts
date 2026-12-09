@@ -35,7 +35,7 @@ export const getCategoryPrintingBrandingService = async () => {
 
 export const updateCategoryPrintingBrandingService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryPrintingBranding.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryPrintingBranding.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryPrintingBrandingByIdService = async (id: string) => {
 
 export const updateCategoryPrintingBrandingByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryPrintingBranding.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryPrintingBranding.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Printing & Branding not found");
   return data;
 };

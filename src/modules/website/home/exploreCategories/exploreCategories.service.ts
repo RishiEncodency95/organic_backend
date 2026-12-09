@@ -24,7 +24,7 @@ export const updateExploreCategoryByIdService = async (id: string, payload: any,
   if (file) {
     updateData.logo = `${file.filename}`;
   }
-  const data = await ExploreCategories.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await ExploreCategories.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category not found");
   return data;
 };

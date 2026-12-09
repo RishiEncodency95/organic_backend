@@ -10,7 +10,7 @@ export const getAdvisoryBoardGridService = async () => {
 
 export const updateAdvisoryBoardGridService = async (payload: any) => {
   const data = await AdvisoryBoardGrid.findOneAndUpdate({}, payload, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

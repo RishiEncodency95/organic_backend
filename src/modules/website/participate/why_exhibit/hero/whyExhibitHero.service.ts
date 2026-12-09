@@ -31,7 +31,7 @@ export const getWhyExhibitHeroService = async () => {
 
 export const updateWhyExhibitHeroService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyExhibitHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await WhyExhibitHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -52,7 +52,7 @@ export const getWhyExhibitHeroByIdService = async (id: string) => {
 
 export const updateWhyExhibitHeroByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyExhibitHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyExhibitHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Exhibit Hero not found");
   return data;
 };

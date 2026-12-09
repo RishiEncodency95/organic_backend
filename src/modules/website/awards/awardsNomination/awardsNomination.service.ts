@@ -176,7 +176,7 @@ export const updateNominationService = async (id: string, payload: any) => {
   const nomination = await AwardsNomination.findByIdAndUpdate(
     id,
     { status: payload.status },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!nomination) throw new ApiError(404, "Nomination not found");
   return nomination;

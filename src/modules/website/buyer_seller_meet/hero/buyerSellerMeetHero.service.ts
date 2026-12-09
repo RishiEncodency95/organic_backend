@@ -60,7 +60,7 @@ export const updateBuyerSellerMeetHeroService = async (payload: any, files?: any
     updateData.image = `${files.image[0].filename}`;
   }
   const data = await BuyerSellerMeetHero.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });
@@ -84,7 +84,7 @@ export const getBuyerSellerMeetHeroByIdService = async (id: string) => {
 
 export const updateBuyerSellerMeetHeroByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await BuyerSellerMeetHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Buyer Seller Meet Hero not found");
   return data;
 };

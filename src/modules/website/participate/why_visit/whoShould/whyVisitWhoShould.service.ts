@@ -35,7 +35,7 @@ export const getWhyVisitWhoShouldService = async () => {
 
 export const updateWhyVisitWhoShouldService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitWhoShould.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await WhyVisitWhoShould.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getWhyVisitWhoShouldByIdService = async (id: string) => {
 
 export const updateWhyVisitWhoShouldByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitWhoShould.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyVisitWhoShould.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Visit Who Should not found");
   return data;
 };

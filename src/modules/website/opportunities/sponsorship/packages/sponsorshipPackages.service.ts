@@ -35,7 +35,7 @@ export const getSponsorshipPackagesService = async () => {
 
 export const updateSponsorshipPackagesService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicSponsorshipPackages.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicSponsorshipPackages.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getSponsorshipPackagesByIdService = async (id: string) => {
 
 export const updateSponsorshipPackagesByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicSponsorshipPackages.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicSponsorshipPackages.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Sponsorship Packages not found");
   return data;
 };

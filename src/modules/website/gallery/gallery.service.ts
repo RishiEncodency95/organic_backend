@@ -178,7 +178,7 @@ export const updateGalleryItem = async (id: string, data: any) => {
   if ("title" in data && (!data.title || String(data.title).trim() === "")) {
     data.title = data.category || "Photo Asset";
   }
-  return GalleryItem.findByIdAndUpdate(id, { $set: data }, { new: true });
+  return GalleryItem.findByIdAndUpdate(id, { $set: data }, { returnDocument: "after" });
 };
 
 // Writes several `order` values in one round trip, so a layout swap (or the renumbering
@@ -194,7 +194,7 @@ export const reorderGalleryItems = async (items: { id: string; order: number }[]
 };
 
 export const updateGalleryItemStatus = async (id: string, status: "Published" | "Draft") => {
-  return GalleryItem.findByIdAndUpdate(id, { $set: { status } }, { new: true });
+  return GalleryItem.findByIdAndUpdate(id, { $set: { status } }, { returnDocument: "after" });
 };
 
 export const deleteGalleryItem = async (id: string) => {
@@ -229,7 +229,7 @@ export const saveGalleryMeta = async (categories?: string[], years?: string[]) =
   const meta = await GalleryMeta.findOneAndUpdate(
     { key: "default_gallery_config" },
     { $set: updateData },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   );
 
   return {

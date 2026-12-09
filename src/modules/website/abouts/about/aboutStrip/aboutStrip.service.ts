@@ -20,7 +20,7 @@ export const updateAboutStripService = async (payload: any) => {
   }
 
   const data = await AboutStrip.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

@@ -46,7 +46,7 @@ export const updateBuyerSellerMeetService = async (payload: any, files?: any) =>
   }
 
   const data = await BuyerSellerMeet.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

@@ -13,7 +13,7 @@ export const updateAdvisoryPartnerService = async (payload: any) => {
   if (!data) {
     data = await AdvisoryPartner.create(payload);
   } else {
-    data = await AdvisoryPartner.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await AdvisoryPartner.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

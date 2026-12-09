@@ -9,6 +9,6 @@ export const getMsmePmsSchemeService = async () => {
 };
 
 export const updateMsmePmsSchemeService = async (payload: any) => {
-  const data = await MsmePmsScheme.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmePmsScheme.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

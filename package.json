@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "dist/server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "nodemon --watch src --watch server.ts --ext ts --exec tsx server.ts",
     "build": "node scripts/build.mjs",

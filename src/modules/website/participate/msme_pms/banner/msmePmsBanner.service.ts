@@ -9,6 +9,6 @@ export const getMsmePmsBannerService = async () => {
 };
 
 export const updateMsmePmsBannerService = async (payload: any) => {
-  const data = await MsmePmsBanner.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmePmsBanner.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

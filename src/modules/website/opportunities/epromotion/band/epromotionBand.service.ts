@@ -35,7 +35,7 @@ export const getEPromotionBandService = async () => {
 
 export const updateEPromotionBandService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionBand.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicEPromotionBand.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getEPromotionBandByIdService = async (id: string) => {
 
 export const updateEPromotionBandByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionBand.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicEPromotionBand.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("E-Promotion Band not found");
   return data;
 };

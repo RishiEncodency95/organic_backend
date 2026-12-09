@@ -196,7 +196,7 @@ export const seoService = {
     const updated = await Seo.findOneAndUpdate(
       { page: normKey },
       { $set: payload },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
 
     return updated;

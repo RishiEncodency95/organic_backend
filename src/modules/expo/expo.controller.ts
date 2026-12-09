@@ -263,7 +263,7 @@ export const upsertRate = asyncHandler(async (req: Request, res: Response) => {
   const rate = await StallRate.findOneAndUpdate(
     { event: event._id, stallType, currency },
     { $set: { ratePerSqm } },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: "after", upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
   res.status(200).json(new ApiResponse(200, "Stall rate saved successfully", rate));
 });

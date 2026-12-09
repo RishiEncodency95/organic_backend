@@ -35,7 +35,7 @@ export const getPartnershipHeroService = async () => {
 
 export const updatePartnershipHeroService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicPartnershipHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicPartnershipHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getPartnershipHeroByIdService = async (id: string) => {
 
 export const updatePartnershipHeroByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicPartnershipHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicPartnershipHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Partnership Hero not found");
   return data;
 };

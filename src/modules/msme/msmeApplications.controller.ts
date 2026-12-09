@@ -38,7 +38,7 @@ export const generateNextMsmeApplicationId = async (): Promise<string> => {
   const counter = await Counter.findOneAndUpdate(
     { _id: "msmeApplicationId_seq" },
     { $inc: { seq: 1 } },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   );
 
   const seqStr = String(counter.seq).padStart(6, "0");

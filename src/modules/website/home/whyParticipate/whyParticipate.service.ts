@@ -190,7 +190,7 @@ export const getWhyParticipateService = async () => {
 export const updateWhyParticipateService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
   const data = await WhyParticipate.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });
@@ -214,7 +214,7 @@ export const getWhyParticipateByIdService = async (id: string) => {
 
 export const updateWhyParticipateByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyParticipate.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyParticipate.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Participate not found");
   return data;
 };

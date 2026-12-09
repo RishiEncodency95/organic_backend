@@ -24,7 +24,7 @@ export const updateIntroductionSectionService = async (payload: any, files?: any
   }
 
   const data = await IntroductionSection.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });

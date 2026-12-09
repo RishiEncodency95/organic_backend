@@ -35,7 +35,7 @@ export const getExhibitorListCtaService = async () => {
 
 export const updateExhibitorListCtaService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await ExhibitorListCta.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await ExhibitorListCta.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getExhibitorListCtaByIdService = async (id: string) => {
 
 export const updateExhibitorListCtaByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await ExhibitorListCta.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await ExhibitorListCta.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Exhibitor List CTA not found");
   return data;
 };

@@ -17,7 +17,7 @@ export const updateBlogSlugArticleService = async (payload: any, file?: Express.
   if (!data) {
     data = await BlogSlugArticle.create(updateData);
   } else {
-    data = await BlogSlugArticle.findByIdAndUpdate(data._id, updateData, { new: true });
+    data = await BlogSlugArticle.findByIdAndUpdate(data._id, updateData, { returnDocument: "after" });
   }
   return data;
 };

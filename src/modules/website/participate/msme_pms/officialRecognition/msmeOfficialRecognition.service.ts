@@ -9,6 +9,6 @@ export const getMsmeOfficialRecognitionService = async () => {
 };
 
 export const updateMsmeOfficialRecognitionService = async (payload: any) => {
-  const data = await MsmeOfficialRecognition.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmeOfficialRecognition.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

@@ -27,7 +27,7 @@ export const updateEventOverviewService = async (payload: any) => {
   }
 
   const data = await EventOverview.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

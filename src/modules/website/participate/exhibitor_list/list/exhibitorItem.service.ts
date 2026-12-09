@@ -190,7 +190,7 @@ export const getExhibitorItemByIdService = async (id: string) => {
 export const updateExhibitorItemByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
   const query = getQueryForId(id);
-  const data = await ExhibitorItem.findOneAndUpdate(query, updateData, { new: true });
+  const data = await ExhibitorItem.findOneAndUpdate(query, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Exhibitor item not found");
   return data;
 };

@@ -29,7 +29,7 @@ export const updateTermsHeroService = async (payload: any) => {
   }
 
   const data = await TermsHero.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

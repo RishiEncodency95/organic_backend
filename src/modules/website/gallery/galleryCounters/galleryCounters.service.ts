@@ -71,7 +71,7 @@ export const updateGalleryCountersService = async (payload: any) => {
   }
 
   const data = await GalleryCounters.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
 
