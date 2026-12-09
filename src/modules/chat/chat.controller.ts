@@ -399,7 +399,7 @@ const notifyOnWhatsApp = async (
     received_at: longIndiaDate(new Date()),
     crm_link: `${(process.env.ADMIN_URL || "https://admin.bharatorganicexpo.com").replace(/\/+$/, "")}/chatbot/conversations${chatDoc?._id ? `?id=${chatDoc._id}` : ""}`,
   };
-  // AiSensy campaign first; when it cannot send (no key / no campaign / rejected) the same message goes as text through Opus
+  // Opus (plain text) first; when it cannot send (no key / rejected) the same message goes through the AiSensy campaign
   const [userSent] = await Promise.all([
     visitorTemplate.enabled
       ? sendWhatsAppTemplate({

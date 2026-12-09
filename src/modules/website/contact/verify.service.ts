@@ -1,6 +1,10 @@
 import Otp from "../../../models/contact/otp.model";
 import { env } from "../../../config/env";
 import { sendOtpEmail } from "../../../services/otpEmail.service";
+import { sendOtpWhatsApp } from "../../../services/whatsapp.service";
+import { getWhatsAppTemplate } from "../../messageTemplates/messageTemplates.service";
+import { WHATSAPP_OTP } from "../../messageTemplates/messageTemplates.definitions";
+import { renderPlain } from "../../messageTemplates/messageTemplates.render";
 
 // How long a verified OTP stays valid as proof of ownership for a later form submit.
 const VERIFIED_OTP_TTL_MS = 2 * 60 * 60 * 1000;
@@ -16,76 +20,17 @@ export const sendPhoneOtpService = async (
 
   console.log(`📲 [WhatsApp OTP] Sent to ${phone}: ${generatedOtp}`);
 
-  // Attempt sending WhatsApp OTP via Aisensy Gateway
-  const aisensyKey = process.env.AISENSY_API_KEY || process.env.OPUS_API_KEY;
-  const campaignName = process.env.AISENSY_CAMPAIGN_OTP || "otpAuthentication";
-
-  // Track whether the gateway actually accepted the message. Previously the result was
-  // only logged, so a rejected send still reported "OTP sent" back to the browser.
-  let accepted = false;
-  let gatewayError: string | null = null;
-
-  if (!aisensyKey) {
-    gatewayError = "WhatsApp gateway is not configured (AISENSY_API_KEY missing).";
-  } else {
-    try {
-      const cleanPhone = phone.replace(/\D/g, "");
-      const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-
-      console.log(`📡 [Aisensy WhatsApp API] Sending OTP to ${formattedPhone} with Campaign: ${campaignName}...`);
-
-      // Meta's Authentication-category templates always carry a copy-code / autofill
-      // button, and the same OTP must be repeated in that button's parameter. Sending
-      // only templateParams gets accepted by AiSensy (it returns a submitted_message_id)
-      // but Meta then drops the message, so nothing ever reaches WhatsApp.
-      const payload = {
-        apiKey: aisensyKey,
-        campaignName: campaignName,
-        destination: formattedPhone,
-        userName: name || "User",
-        templateParams: [generatedOtp],
-        source: profile ? `website-${String(profile).toLowerCase()}` : "website",
-        buttons: [
-          {
-            type: "button",
-            sub_type: "url",
-            index: 0,
-            parameters: [{ type: "text", text: generatedOtp }],
-          },
-        ],
-      };
-
-      const res = await fetch("https://backend.aisensy.com/campaign/t1/api/v2", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const respText = await res.text();
-      console.log(`📲 [Aisensy API Response]: Status ${res.status} - ${respText}`);
-
-      let parsed: any = null;
-      try {
-        parsed = JSON.parse(respText);
-      } catch {
-        // Non-JSON body — treated as a failure below.
-      }
-
-      // AiSensy reports success as the string "true".
-      accepted = res.ok && String(parsed?.success) === "true";
-      if (!accepted) {
-        gatewayError =
-          parsed?.errorMessage ||
-          parsed?.message ||
-          `WhatsApp gateway rejected the request (HTTP ${res.status}).`;
-      }
-    } catch (e: any) {
-      gatewayError = e?.message || "Could not reach the WhatsApp gateway.";
-      console.error("⚠️ [Aisensy WhatsApp API Exception]:", gatewayError);
-    }
-  }
+  // WhatsApp OTP: Opus (plain text) first; when it cannot send it, AiSensy's approved Authentication campaign.
+  // Campaign name and Opus wording: admin → Message Templates → WhatsApp → Mobile Verification Code (defaults: .env / built in)
+  const template = await getWhatsAppTemplate(WHATSAPP_OTP);
+  const { accepted, error: gatewayError } = await sendOtpWhatsApp({
+    phone,
+    otp: generatedOtp,
+    name,
+    campaignName: template.campaignName || process.env.AISENSY_CAMPAIGN_OTP || "otpAuthentication",
+    opusText: renderPlain(template.opusBody, { otp: generatedOtp, name }, true),
+    source: profile ? `website-${String(profile).toLowerCase()}` : "website",
+  });
 
   // Delete previous unverified OTPs for this phone
   await Otp.deleteMany({ phone, isVerified: false });
