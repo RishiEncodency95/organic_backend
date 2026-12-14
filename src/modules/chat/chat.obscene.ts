@@ -33,6 +33,9 @@ const WORDS = [
   // Hinglish
   "lund", "lauda", "laude", "lavda", "lawda", "lawde", "loda", "lode", "chudai", "chudwa", "chudwana",
   "chodu", "randi", "randiya", "nangi", "bhosda", "bhosdi", "bhosdike", "bhosdika", "gaandu", "gandu", "chinal",
+  // (the sexual gaali written short — 10 Dec 2026: "hat bhncod" got a polite reply)
+  // ("bc" / "mc" alone: rude, the three warnings of chat.guards — "BC Road", "bc" for "because")
+  "bsdk", "bkl", "mkc", "bkc", "mkb", "bhosdk", "bhsdk",
   // Hindi
   "चूत", "लंड", "लौड़ा", "लोड़ा", "लौडा", "लोडा", "चुदाई", "चुदवा", "रंडी", "नंगी", "भोसड़ा", "भोसड़ी", "छिनाल",
   "पोर्न", "पॉर्न", "सेक्सी", "वजाइना", "वेजाइना", "पेनिस", "बूब्स", "निप्पल", "न्यूड", "ब्लोजॉब",
@@ -42,7 +45,9 @@ const WORDS = [
 const STARTS = [
   "masturbat", "porn", "fingering", "motherf", "madarch", "maderch", "behench", "behnch", "bahench", "bhench", "benchod",
   "banchod", "bhosd", "chudak", "chudakk",
-  "मादरच", "बहनच", "बहेनच", "भेनच", "भोसड", "चोद", "चुद",
+  // (misspelt: "masterbation", "mastrubate", "masturbet" — 10 Dec 2026)
+  "masterb", "mastrb", "mastrub", "mastarb", "masturb", "mastureb", "hastmaithun",
+  "मादरच", "बहनच", "बहेनच", "भेनच", "भोसड", "चोद", "चुद", "हस्तमैथुन", "मास्टरब", "मैस्टरब",
 ].map(squeeze);
 
 // Phrases made of ordinary words
@@ -61,6 +66,14 @@ const PERFORMERS = [
   "मिया खलीफा", "मिया खलीफ़ा", "सनी लियोनी", "सनी लियोन", "जॉनी सिन्स", "जोनी सिंस", "जॉनी सिंस",
 ];
 
+/* Phrases whose last word may go on ("mutthi marte hue", "muth maarna"): masturbation in Hinglish (10 Dec 2026, "me
+   bathroom me mutthi marte hue marunga" got a reply about safety) */
+const PHRASE_STARTS = ["muthi mar", "muth mar", "mut mar", "muthi mr", "muth mr", "मुठ मार", "मुट्ठी मार", "मुट्ठ मार", "मूठ मार"];
+
+/* The sexual gaali however it is spelt: b(h)(e/a/ai)(h)nc(h)od — "bhncod", "bnchod", "bahanchod", "bhencho" — and
+   m(a)d(a)rc(h)od — "mdrchod", "madrchod" */
+const GAALI = [/^b(?:h)?(?:a|e|ai|ae|i)?h?(?:a|e)?n+c+h*o+d?$/u, /^b(?:h)?(?:a|e|ai|ae|i)?h?(?:a|e)?n+c+h*o+d/u, /^m(?:a)?d(?:a|e)?r+c+h*o+d/u];
+
 const WORD_SET = new Set(WORDS);
 let lineKeys: string[] | null = null;
 
@@ -68,10 +81,11 @@ let lineKeys: string[] | null = null;
 export function isObscene(text: string): boolean {
   const tokens = tokensOf(String(text || ""));
   if (!tokens.length) return false;
-  if (tokens.some((t) => WORD_SET.has(t) || STARTS.some((s) => t.startsWith(s)))) return true;
+  if (tokens.some((t) => WORD_SET.has(t) || STARTS.some((s) => t.startsWith(s)) || GAALI.some((g) => g.test(t)))) return true;
   lineKeys ||= [...PHRASES, ...PERFORMERS].map((p) => ` ${tokensOf(p).join(" ")} `);
   const line = ` ${tokens.join(" ")} `;
   if (lineKeys.some((key) => line.includes(key))) return true;
+  if (PHRASE_STARTS.some((p) => line.includes(` ${tokensOf(p).join(" ")}`))) return true;
   // Letters typed one by one ("p o r n"): each run joined and checked as a word
   let run = "";
   for (const token of [...tokens, ""]) {

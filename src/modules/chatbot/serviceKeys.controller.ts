@@ -19,6 +19,7 @@ import { checkAccount } from "../calling/calling.plivo";
 import { PROVIDERS, keyInfo, keyOf, saveServiceKey, type KeyProvider } from "./serviceKeys";
 import { voiceConfig } from "./chatbot.runtime";
 import { forgetElevenAccount } from "./chatbot.settings.controller";
+import { aiDownNow } from "../chat/chat.health";
 
 type Credits = {
   state: "ok" | "low" | "empty" | "unknown" | "error";
@@ -255,11 +256,14 @@ export const getServiceKeys = asyncHandler(async (req: Request, res: Response) =
           name: "OpenAI",
           use: `Thinks every reply (${env.OPENAI_MODEL})`,
           key: { source: env.OPENAI_API_KEY ? "env" : "none", masked: masked(env.OPENAI_API_KEY || "") },
-          credits: {
-            state: "unknown",
-            text: spend ? `This month (recorded by the app): ₹ ${spend.openai.toFixed(2)} · see platform.openai.com → Usage for the balance` : "See platform.openai.com → Usage",
-            short: "balance on platform.openai.com",
-          },
+          // (its replies failing for want of credits, or the key refused: shown as such — chat.health)
+          credits: aiDownNow()
+            ? { state: "empty", text: `${aiDownNow()!.reason} — Avani can't reply. Add credits: platform.openai.com → Settings → Billing`, short: "credits finished" }
+            : {
+                state: "unknown",
+                text: spend ? `This month (recorded by the app): ₹ ${spend.openai.toFixed(2)} · see platform.openai.com → Usage for the balance` : "See platform.openai.com → Usage",
+                short: "balance on platform.openai.com",
+              },
           editable: false,
         },
       ],

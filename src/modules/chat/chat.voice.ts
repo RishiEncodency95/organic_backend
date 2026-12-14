@@ -7,6 +7,7 @@ import asyncHandler from "../../utils/asyncHandler";
 import { ApiError } from "../../utils/ApiError";
 import { ApiResponse } from "../../utils/ApiResponse";
 import { logger } from "../../utils/logger";
+import { noteServiceDown } from "./chat.health";
 import { env } from "../../config/env";
 import { getOpenAI } from "../chatbot/chatbot.service";
 import { fromCompletion, recordUsage, type TtsProvider } from "./chat.usage";
@@ -208,7 +209,17 @@ export const forVoice = (text: string): Promise<string> => {
 // Fixed lines (greeting, "may I know your name?") sound the same for everyone: read once, then reused
 const clips = new Map<string, Buffer>();
 /** Admin → Chatbot Settings changed the voice: lines made in the old voice are not played again */
-export const clearVoiceCache = () => clips.clear();
+// (a key saved in Service Keys & Credits: its voice and hearing are tried again at once, not after their pause)
+export const clearVoiceCache = () => {
+  clips.clear();
+  voicesBack();
+};
+/** A new key or account (Service Keys & Credits, Cartesia Keys): the voices and Sarvam's hearing paused for a refused key
+    or used-up credits are tried again at once */
+export const voicesBack = () => {
+  voicePausedUntil.clear();
+  sarvamPausedUntil = 0;
+};
 /* A line said in a phone agent's own voice (AI Calling) is kept apart from the same line in the chatbot's voice */
 const clipKey = (text: string) => {
   if (!voiceScope.getStore()) return text;
@@ -461,7 +472,9 @@ const pipePcm = async (source: PcmSource, text: string, signal: AbortSignal, onP
   try {
     const upstream = await source.open();
     if (!upstream.ok || !upstream.body) {
-      logger.warn(`${source.name} TTS error (${upstream.status}): ${(await upstream.text().catch(() => "")).slice(0, 300)}`);
+      const said = (await upstream.text().catch(() => "")).slice(0, 300);
+      logger.warn(`${source.name} TTS error (${upstream.status}): ${said}`);
+      voiceRefused(source.name, upstream.status, said);
       return 0;
     }
     const reader = upstream.body.getReader();
@@ -518,6 +531,8 @@ export const streamSpeechPieces = async (
       : []),
   ];
   for (const source of sources) {
+    // (its key refused or credits gone a moment ago: the next voice at once)
+    if (voicePaused(source.name)) continue;
     const release = source.slot ? await source.slot(false) : undefined;
     // (the Demo Bot: her voice lights up as its first sound comes)
     let traced = false;
@@ -538,6 +553,18 @@ export const streamSpeechPieces = async (
     if (signal.aborted) return false;
   }
   return false;
+};
+
+/* A voice whose key was refused or whose credits ran out (401 / 402 / 403): skipped for 10 minutes, so a line doesn't
+   wait on it first — and the admins are told (chat.health). As Moksha Voyage's, 11 Dec 2026: Sarvam out of credits and
+   Cartesia's key refused, every line tried both before OpenAI's voice — late, and in another voice */
+const VOICE_PAUSE_MS = 10 * 60 * 1000;
+const voicePausedUntil = new Map<string, number>();
+const voicePaused = (name: string) => (voicePausedUntil.get(name) || 0) > Date.now();
+const voiceRefused = (name: string, status: number, said: string) => {
+  if (![401, 402, 403].includes(status)) return;
+  voicePausedUntil.set(name, Date.now() + VOICE_PAUSE_MS);
+  noteServiceDown(name, status === 402 || /credit|quota|limit/i.test(said) ? `${name} has no credits left (its voice)` : `${name} refused its key (its voice)`);
 };
 
 /** The voices Avani tries before OpenAI (the last fallback): Cartesia or ElevenLabs when chosen, then Sarvam */
@@ -633,6 +660,7 @@ export const synthesize = async (text: string, signal: AbortSignal, background =
   const known = clips.get(clipKey(text));
   if (known) return known;
   for (const voice of voices()) {
+    if (voicePaused(voice.name)) continue;
     for (let take = 1; take <= 2; take++) {
       try {
         const upstream = await voice.request(text, signal, background);
@@ -648,7 +676,9 @@ export const synthesize = async (text: string, signal: AbortSignal, background =
           if (text.length <= 300) remember(text, audio);
           return audio;
         }
-        logger.warn(`${voice.name} TTS error (${upstream.status}): ${(await upstream.text().catch(() => "")).slice(0, 300)}`);
+        const said = (await upstream.text().catch(() => "")).slice(0, 300);
+        logger.warn(`${voice.name} TTS error (${upstream.status}): ${said}`);
+        voiceRefused(voice.name, upstream.status, said);
       } catch (error: any) {
         if (signal.aborted) return null;
         logger.warn(`${voice.name} TTS failed, trying the next voice: ${error?.message}`);
@@ -680,6 +710,7 @@ const streamFrom = async (voice: Voice, text: string, res: Response, signal: Abo
     if (!upstream.ok) {
       const errText = await upstream.text().catch(() => "");
       logger.warn(`${voice.name} TTS error (${upstream.status}): ${errText.slice(0, 300)}`);
+      voiceRefused(voice.name, upstream.status, errText);
       return false;
     }
 
@@ -767,6 +798,7 @@ export const streamSpeech = async (text: string, res: Response) => {
   try {
     // 1. Sarvam
     for (const voice of voices()) {
+      if (voicePaused(voice.name)) continue;
       if (await streamFrom(voice, text, res, abort.signal)) return;
       if (res.headersSent) return;
     }
@@ -837,7 +869,10 @@ export const transcribeWithSarvam = async ({ buffer, mimetype }: Recording, time
     });
     if (!res.ok) {
       const paused = [401, 402, 403].includes(res.status);
-      if (paused) sarvamPausedUntil = Date.now() + SARVAM_PAUSE_MS;
+      if (paused) {
+        sarvamPausedUntil = Date.now() + SARVAM_PAUSE_MS;
+        noteServiceDown("Sarvam", res.status === 402 ? "Sarvam has no credits left (its hearing of names and Hindi)" : "Sarvam refused its key (its hearing)");
+      }
       logger.warn(`Sarvam STT error (${res.status}): ${(await res.text().catch(() => "")).slice(0, 300)}${paused ? " — Deepgram only for the next 10 minutes" : ""}`);
       return null;
     }

@@ -451,7 +451,10 @@ export const noteOffTopic = async (sessionId: string, kinds: OffTopicKind[], o: 
       .select({ offTopic: 1 })
       .lean<any>();
     const settings = offTopicAlertSettings();
-    if (!chat || !settings.enabled || !settings.numbers.length || (chat.offTopic?.count || 0) <= settings.after || chat.offTopic?.alertedAt) return;
+    // (abusive or obscene words: the alert at once, not only past the number of off-topic messages — 10 Dec 2026, a
+    // chat closed for "bhncod" and "masterbation" sent none)
+    const now = unique.includes("abuse");
+    if (!chat || !settings.enabled || !settings.numbers.length || (!now && (chat.offTopic?.count || 0) <= settings.after) || chat.offTopic?.alertedAt) return;
     // Once per chat: whoever claims it first sends it
     const claimed = await Chat.updateOne({ sessionId, "offTopic.alertedAt": { $exists: false } }, { $set: { "offTopic.alertedAt": new Date() } }, { timestamps: false });
     if (!claimed.modifiedCount) return;

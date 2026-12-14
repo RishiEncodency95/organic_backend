@@ -12,7 +12,7 @@ import { getOpenAI } from "../chatbot/chatbot.service";
 import { callNowNote, callTimeLeft, claimPipelineCall, isRealName, releasePipelineCall, TOOLS } from "./chat.call";
 import { forSpeech, forVoice, inGurmukhi, joinPhones, streamSpeechPieces, synthesize, transcribeWithSarvam, wavOf } from "./chat.voice";
 import { fromCompletion, recordUsage } from "./chat.usage";
-import { aboutOurSubjects, CASUAL_FAREWELL, fillName, NAME_GAP, namePattern, NO_NAME_THIS_TIME, ourNames, ourSubjectNote, withoutDifferentLine } from "./chat.prompt";
+import { aboutOurSubjects, CASUAL_FAREWELL, CONTACT, fillName, NAME_GAP, namePattern, NO_NAME_THIS_TIME, ourNames, ourSubjectNote, withoutDifferentLine } from "./chat.prompt";
 import { embedQuery, endingFor, getSettings as getTrainingSettings } from "./chat.training";
 import { emotionsFor, haveEmotions, loadIndex as loadEmotions } from "./chat.emotions";
 import { answerIn, canMatchMeaning, findApprovedAnswer } from "../chatbot/chatbot.answers";
@@ -42,7 +42,8 @@ import {
 } from "./chat.offtopic";
 import Chat from "../../models/chat/Chat.model";
 import { VisitorVoice } from "./chat.speakers";
-import { askedAnythingElse, askedLanguage, ASKS_NUMBER, ASKS_OTP, asksForNumber, digitsAwaited, digitsSaid, spokenLanguage, isBareNo, isCheckingIn, isFakeNumber, isListeningWord, notAName, numberPieces, numberProblem, numberSoFar, soundsUnfinished, toDevanagariLetters, saysNumber, waitingRequest, withDigits, wrongNumberWords } from "./chat.turns";
+import { aiOutage, noteAiDown, noteAiUp } from "./chat.health";
+import { DIALECT_STYLE, askedAnythingElse, askedLanguage, ASKS_NUMBER, ASKS_OTP, asksForNumber, digitsAwaited, digitsSaid, spokenLanguage, isBareNo, isCheckingIn, isFakeNumber, isListeningWord, notAName, numberPieces, numberProblem, numberSoFar, soundsUnfinished, toDevanagariLetters, saysNumber, waitingRequest, withDigits, wrongNumberWords } from "./chat.turns";
 
 /*
  * Avani's spoken call as a pipeline: Deepgram hears, OpenAI thinks, ElevenLabs (or Sarvam) speaks (CALL_ENGINE=pipeline).
@@ -340,6 +341,19 @@ const SPEAK_ALOUD =
   /bol\s*(?:kar|ke|k)\s*(?:hi\s+)?(?:bata|samjha|suna)|sun[ae]?\s*(?:do|dijiye|dijie|dena)|suna\s*(?:do|dijiye|dijie|dena)|padh(?:na|\s*nahi|\s*nahin)|read\s+(?:it\s+)?(?:out|aloud)|(?:tell|explain)\s+(?:it\s+|me\s+)*(?:aloud|verbally|out loud)|can'?t\s+read|बोल\s*(?:कर|के)\s*(?:ही\s+)?(?:बता|समझा|सुना)|सुना\s*(?:दो|दीजिए|दीजिये|देना)|पढ़\s*नहीं|पढ़ना\s*नहीं|बोलकर/i;
 const SAY_ALOUD_ALWAYS = /\b(?:108|112)\b|ambulance|emergency|एम्बुलेंस|एंबुलेंस|इमरजेंसी|आपातकाल/i;
 
+/* The AI can't answer at all (OpenAI out of credits, its key refused — chat.health): a phone call is handed to the team
+   (the line has the handover words, so the transfer goes ahead), else the helpline — never "say it again" over and over
+   (as Moksha Voyage's, 11 Dec 2026: OpenAI's credits ran out and every reply was "नेटवर्क में थोड़ी दिक्कत आ गई") */
+const AI_DOWN = {
+  transfer: {
+    hi: "माफ़ कीजिए, अभी मेरी तरफ़ से जवाब देने में दिक्कत आ रही है। जी, मैं अभी आपकी कॉल हमारी टीम से जोड़ रही हूँ। कृपया लाइन पर बने रहिए।",
+    en: "Sorry, I'm having trouble answering right now. I'm connecting your call to our team — please stay on the line.",
+  },
+  helpline: {
+    hi: `माफ़ कीजिए, अभी मेरी सेवा में तकनीकी दिक्कत है। कृपया हमारी हेल्पलाइन ${CONTACT.helpline} पर कॉल कीजिए (सोमवार से शनिवार, सुबह 9 से शाम 6 बजे), हमारी टीम आपकी मदद करेगी।`,
+    en: `Sorry, I'm facing a technical problem right now. Please call our helpline ${CONTACT.helpline} (Monday to Saturday, 9 AM to 6 PM); our team will help you.`,
+  },
+};
 // Her answer couldn't be written (OpenAI unreachable or timed out): said instead of silence
 const REPLY_FAILED = {
   hi: "माफ़ कीजिए, नेटवर्क में थोड़ी दिक्कत आ गई। क्या आप अपनी बात एक बार फिर बोलेंगे?",
@@ -481,8 +495,14 @@ const ASKED_ENGLISH =
   'THE VISITOR ASKED YOU TO SPEAK ENGLISH: reply in natural Indian English only, in this and every reply until they ask for another language, even when what they say is short ("yes", "ok", a number) or has Hindi words in it. Lines your rules give in Hindi: say their English, same meaning. If they have just asked, agree gladly ("Sure, I\'ll speak in English.") and carry on; never refuse or say you will keep to Hindi.';
 const ASKED_HINDI =
   "THE VISITOR ASKED YOU TO SPEAK HINDI: reply in Hindi, in Devanagari, in this and every reply until they ask for another language, even when they use English words. If they have just asked, agree gladly and carry on.";
+/* After a change of language, the conversation goes on where it was (as Moksha Voyage's, 11 Dec 2026: back in Hindi
+   after Gujarati, she asked "बताइए, आपको किस तरह मदद चाहिए?" — all they had told her forgotten) */
+const SAME_CONVERSATION =
+  " The conversation goes on exactly where it was: what they need and everything they already told you stays known — never ask it again or start over.";
 const ASKED_OTHER = (language: string) =>
-  `THE VISITOR ASKED YOU TO SPEAK ${language.toUpperCase()}: reply in ${language} as a native speaker would, in its own script, in this and every reply until they ask for another language, even when what they say is short or in Hindi or English. If they have just asked, agree gladly and carry on; never say you can't.`;
+  DIALECT_STYLE[language]
+    ? `THE VISITOR ASKED YOU TO SPEAK ${language.toUpperCase()}: ${DIALECT_STYLE[language]} In this and every reply until they ask for another language, even when what they say is in Hindi. If they have just asked, agree gladly in it and carry on; never say you can't.`
+    : `THE VISITOR ASKED YOU TO SPEAK ${language.toUpperCase()}: reply in ${language} as a native speaker would, in its own script, in this and every reply until they ask for another language, even when what they say is short or in Hindi or English. If they have just asked, agree gladly and carry on; never say you can't.`;
 // A phone call's greeting is never cut off for longer than this (its sound lost, a checkpoint never played)
 const GREETING_MAX_MS = 25000;
 // Talking over her: one word heard this surely is enough to cut her off (two words, or a final one, always are)
@@ -701,6 +721,8 @@ class PipelineCall {
   private commits = Promise.resolve();
   // The language Sarvam heard the visitor speak ("pa", "hi"…)
   private heardLanguage = "";
+  // Her fixed line hands the call to the team (the AI is down): the transfer follows it
+  private transferAfterLine = false;
   // When the visitor's last turn ended (for the timings in the log)
   private finishedAt = 0;
   private turnTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1158,7 +1180,8 @@ class PipelineCall {
     logger.info(`Avani pipeline: obscene / sexual words heard — ${website ? "the chat closes for 24 hours" : "the call ends"}, no warnings`);
     this.endAfterLine = !website && Boolean(this.options.endOnAbuseClosing);
     void this.respond(website ? OBSCENE_CLOSING[lang] : OBSCENE_CALL_CLOSING[lang]);
-    if (!website) return;
+    // (a phone call: noted on its chat too, and the developers' alert)
+    if (!website) return this.noteOffTopicLater(["abuse"], false);
     try {
       const blockedFor = await blockNow(this.options.abuseIp!, this.sessionId);
       this.noteOffTopicLater(["abuse"], false);
@@ -1532,6 +1555,18 @@ class PipelineCall {
 
   /** A reply from OpenAI, or a fixed line (the greeting), read out sentence by sentence */
   // `extra`: a one-off instruction for this reply (coming back from hold)
+  /** The AI can't answer (chat.health): a phone call handed to the team when it can be, else the helpline (a phone call
+      then ends; the website's chat stays open) */
+  private whenAiDown(english: boolean) {
+    const lang = english ? "en" : "hi";
+    const canTransfer =
+      !this.options.website && Boolean(this.options.handoverSaid) && Boolean(this.options.tools?.some((t) => t.type === "function" && t.function.name === "transfer_to_team"));
+    logger.info(`Avani pipeline: the AI can't answer — ${canTransfer ? "the call is handed to the team" : "the helpline is given"}`);
+    if (canTransfer) this.transferAfterLine = true;
+    else if (!this.options.website) this.endAfterLine = true;
+    void this.respond(canTransfer ? AI_DOWN.transfer[lang] : AI_DOWN.helpline[lang]);
+  }
+
   private async respond(fixed?: string, extra?: string) {
     this.cancelReply();
     const client = getOpenAI();
@@ -2079,7 +2114,7 @@ class PipelineCall {
                     ]
                   : []),
                 // The language they asked for: kept until they ask for another, over everything below
-                ...(askedEnglish ? [ASKED_ENGLISH] : askedHindi ? [ASKED_HINDI] : askedOther ? [ASKED_OTHER(askedOther)] : []),
+                ...(askedEnglish ? [ASKED_ENGLISH + SAME_CONVERSATION] : askedHindi ? [ASKED_HINDI + SAME_CONVERSATION] : askedOther ? [ASKED_OTHER(askedOther) + SAME_CONVERSATION] : []),
                 // English said in a whole sentence: her reply in English, even where her rules give the line in Hindi
                 ...(!askedFor && englishSentence && !HINGLISH_SAID.test(lastWords) ? [ENGLISH_REPLY] : []),
                 // A few English words in a call that has been in Hindi ("I love you"): her answer stays in Hindi, in Devanagari
@@ -2260,12 +2295,13 @@ class PipelineCall {
       /* A phone call: her handover line ("…उपलब्धता देखती हूँ; …इसी बातचीत से जोड़ देती हूँ…") with no transfer_to_team in the
          reply — she said it and waited, and no one was connected (24 Nov 2026): the transfer goes ahead */
       if (
-        !fixed &&
+        (!fixed || this.transferAfterLine) &&
         this.options.handoverSaid?.test(reply.spoken) &&
         this.options.tools?.some((t) => t.type === "function" && t.function.name === "transfer_to_team") &&
         !calls.some((c) => c.name === "transfer_to_team")
       ) {
         logger.info("Avani pipeline: her handover line without the transfer: the call is handed over");
+        this.transferAfterLine = false;
         calls.push({ id: `call_${randomUUID().replace(/-/g, "")}`, name: "transfer_to_team", arguments: JSON.stringify({ topic: "", stay_on_call: true }) });
       }
       // (only for a message abusive itself: her closing line for "ok" or "sorry" — the model's mistake — ends nothing)
@@ -2338,15 +2374,22 @@ class PipelineCall {
         type: "response.done",
         response: { id: reply.id, status: "completed", output: calls.map((c) => ({ type: "function_call", name: c.name, call_id: c.id, arguments: c.arguments })) },
       });
+      if (!fixed) noteAiUp();
     } catch (error: any) {
       if (!live()) return;
       logger.error(`Avani pipeline: reply failed: ${error?.message}`);
       this.reply = null;
       if (reply.spoken) this.history.push({ role: "assistant", content: reply.spoken });
       this.emit({ type: "response.done", response: { id: reply.id, status: "failed", output: [] } });
+      // (the AI down altogether — out of credits, the key refused: the admins are told, and the caller is handed over)
+      const outage = aiOutage(error);
+      if (outage) noteAiDown(outage);
       // Her answer couldn't be written (5 Dec 2026: the internet went, and after "ठीक है, बताती हूँ।" she said nothing):
       // she says so and asks them to say it again, rather than leaving the call silent
-      if (!fixed && !this.onHold && !this.closed) void this.respond(englishSentence ? REPLY_FAILED.en : REPLY_FAILED.hi);
+      if (!fixed && !this.onHold && !this.closed) {
+        if (outage) void this.whenAiDown(englishSentence);
+        else void this.respond(englishSentence ? REPLY_FAILED.en : REPLY_FAILED.hi);
+      }
     }
   }
 

@@ -13,6 +13,7 @@ import { CartesiaAccount } from "../../models/chat/CartesiaAccount.model";
 import { adminName } from "../chat/inbox.controller";
 import { masked, seal, unseal } from "../calling/calling.secrets";
 import { cartesiaCheck } from "./serviceKeys.controller";
+import { voicesBack } from "../chat/chat.voice";
 import { LOW_CREDITS, cartesiaBack, cartesiaBalance, cartesiaInUse, cartesiaUsedUp, loadCartesiaPool, monthNow, usedUpNow } from "./cartesiaPool";
 
 const bad = (message: string) => ApiError.badRequest(message);
@@ -149,6 +150,8 @@ export const addCartesiaKey = asyncHandler(async (req: Request, res: Response) =
     updatedBy: by,
   });
   await loadCartesiaPool();
+  // (Cartesia tried again at once if it was paused for a refused key or used-up credits)
+  voicesBack();
   res.status(201).json(ApiResponse.ok(`${doc.name} added to the line`, { id: String(doc._id) }));
 });
 
@@ -174,6 +177,8 @@ export const updateCartesiaKey = asyncHandler(async (req: Request, res: Response
   } else if (req.body?.removeAdminKey) Object.assign(set, { adminKey: "", balance: {} });
   await CartesiaAccount.updateOne({ _id: id }, { $set: set });
   await loadCartesiaPool();
+  // (Cartesia tried again at once if it was paused for a refused key or used-up credits)
+  voicesBack();
   res.status(200).json(ApiResponse.ok("Saved", { id }));
 });
 
@@ -183,5 +188,7 @@ export const removeCartesiaKey = asyncHandler(async (req: Request, res: Response
   const doc = await CartesiaAccount.findByIdAndDelete(id).catch(() => null);
   if (!doc) throw ApiError.notFound("That Cartesia account isn't in the list.");
   await loadCartesiaPool();
+  // (Cartesia tried again at once if it was paused for a refused key or used-up credits)
+  voicesBack();
   res.status(200).json(ApiResponse.ok(`${doc.name} removed`, { id }));
 });

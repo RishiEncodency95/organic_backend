@@ -157,8 +157,8 @@ const BUILT_IN_GREETING: Record<"en" | "hi", GreetingLines> = {
 };
 // The closing line (the same shape as the chatbot this one was copied from; worded for the expo)
 const BUILT_IN_ENDING = {
-  en: "Thank you for connecting with Bharat Organic Expo. We look forward to welcoming you at Bharat Mandapam, New Delhi. Feel free to contact us whenever you need assistance. Namo Gange Namaskar.",
-  hi: "भारत ऑर्गेनिक एक्सपो से जुड़ने के लिए धन्यवाद। भारत मंडपम, नई दिल्ली में आपका स्वागत करने की प्रतीक्षा रहेगी। आवश्यकता होने पर बेझिझक संपर्क कीजिएगा। नमो गंगे नमस्कार।",
+  en: "Please take care of yourself and your family. See you at Bharat Mandapam, New Delhi, 19–21 February 2027. Feel free to contact us whenever you need assistance. Namo Gange Namaskar.",
+  hi: "अपना और अपने परिवार का ख्याल रखिएगा। 19–21 फ़रवरी 2027 को भारत मंडपम, नई दिल्ली में मिलते हैं। आवश्यकता होने पर बेझिझक संपर्क कीजिएगा। नमो गंगे नमस्कार।",
 };
 
 /** The ending with their name for {name}; without a name: "धन्यवाद जी।" / "Thank you." */

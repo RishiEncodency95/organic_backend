@@ -1,6 +1,7 @@
 import { traceStep } from "./chat.trace";
 import { Request, Response } from "express";
-import { askedLanguage, goodbyeIn, isFakeNumber, numberProblem, spokenLanguage, withDigits, wrongNumberWords } from "./chat.turns";
+import { aiOutage, noteAiDown } from "./chat.health";
+import { DIALECT_STYLE, askedLanguage, goodbyeIn, isFakeNumber, numberProblem, spokenLanguage, withDigits, wrongNumberWords } from "./chat.turns";
 import { wasRemoved } from "./chat.removed";
 import { isValidObjectId } from "mongoose";
 import Chat from "../../models/chat/Chat.model";
@@ -252,6 +253,8 @@ export const replyLanguage = (text: string, earlier: string[] = [], asked = ""):
       ? "LANGUAGE FOR THIS REPLY: Hindi in Devanagari — the visitor asked you to speak Hindi, and writes Devanagari. Never English."
       : "LANGUAGE FOR THIS REPLY: Hindi — the visitor asked you to speak Hindi, and types in Roman letters: Hindi in Roman letters (Hinglish), as they type. Never English.";
   if (asked === "Hinglish") return "LANGUAGE FOR THIS REPLY: Hinglish — the visitor asked for it: Hindi in Roman letters, every reply, never English and no Devanagari.";
+  // A dialect asked for: how it is spoken, every reply until they ask for another (as Moksha Voyage's, 11 Dec 2026)
+  if (DIALECT_STYLE[asked]) return `LANGUAGE FOR THIS REPLY: the visitor asked you to speak ${asked}. ${DIALECT_STYLE[asked]} Keep to it in every reply until they ask for another language, even when their message is in Hindi.`;
   if (asked)
     return `LANGUAGE FOR THIS REPLY: ${asked} only, in its own script — the visitor asked you to speak ${asked}. This reply too, from its first word (agree in ${asked} itself, e.g. that you will gladly talk in ${asked}), and every reply until they ask for another language, even when their message is short ("yes", "ok", a number) or in English or Hindi.`;
   /* The language they are writing now, when it is clearly one other than Hindi or English (Punjabi, Gujarati, Marathi,
@@ -1567,6 +1570,9 @@ export const sendChatMessage = asyncHandler(async (req: Request, res: Response) 
   } catch (error: any) {
     if (!controller.signal.aborted) {
       logger.error(`Chatbot reply failed: ${error?.message}`);
+      // (the AI down altogether — out of credits, the key refused: the admins are told)
+      const outage = aiOutage(error);
+      if (outage) noteAiDown(outage);
       send({ error: FALLBACK_REPLY });
     }
   } finally {

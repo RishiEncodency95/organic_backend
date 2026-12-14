@@ -48,7 +48,7 @@ export type SiteSettings = {
   /** minutes; 0 = unlimited */
   calls?: { maxCallMinutes?: number; dailyMinutes?: number; idleSeconds?: number; holdAfterSeconds?: number };
   callback?: { otp?: boolean; idleMinutes?: number };
-  /** general questions (outside Bharat Organic Expo and its religious subjects) she answers in one chat */
+  /** general questions (outside Bharat Organic Expo and its subjects) she answers in one chat */
   chat?: { generalLimit?: number };
   /** Avani's Module 31: the chatbot's monthly AI and voice budget (₹; 0 = no limit), the protected reserve inside it
       for genuine needs and emergencies (₹), and who is emailed as it is used up */

@@ -522,10 +522,23 @@ const LANGUAGE_NAMES: Record<string, string> = {
   english: "English", angrezi: "English", angreji: "English", hindi: "Hindi", hinglish: "Hinglish", kannada: "Kannada", tamil: "Tamil",
   telugu: "Telugu", malayalam: "Malayalam", marathi: "Marathi", gujarati: "Gujarati", punjabi: "Punjabi", bengali: "Bengali", bangla: "Bengali",
   odia: "Odia", oriya: "Odia", urdu: "Urdu", assamese: "Assamese", nepali: "Nepali", haryanvi: "Haryanvi", bhojpuri: "Bhojpuri",
+  rajasthani: "Rajasthani", marwari: "Rajasthani", "राजस्थानी": "Rajasthani", "मारवाड़ी": "Rajasthani", "मारवाडी": "Rajasthani",
   spanish: "Spanish", espanol: "Spanish", "español": "Spanish", "स्पैनिश": "Spanish", "हरियाणवी": "Haryanvi", "भोजपुरी": "Bhojpuri",
   "अंग्रेज़ी": "English", "अंग्रेजी": "English", "इंग्लिश": "English", "हिंदी": "Hindi", "हिन्दी": "Hindi", "कन्नड़": "Kannada", "तमिल": "Tamil",
   "तेलुगु": "Telugu", "मराठी": "Marathi", "गुजराती": "Gujarati", "पंजाबी": "Punjabi", "बंगाली": "Bengali", "बांग्ला": "Bengali", "उर्दू": "Urdu",
 };
+/* How a dialect asked for is spoken — every sentence in it, not standard Hindi with one dialect word in it (as Moksha
+   Voyage's, 11 Dec 2026: "हरियाणवी में बात करो" got one "सै" and then standard Hindi). The chat (replyLanguage) and the
+   calls (ASKED_OTHER). */
+export const DIALECT_STYLE: Record<string, string> = {
+  Haryanvi:
+    "HARYANVI in Devanagari, in EVERY sentence of EVERY reply — never standard Hindi with one Haryanvi word in it: 'सै/सैं' for 'है/हैं', 'थम/थमनै/थारा' for 'आप/आपने/आपका', 'म्हारा/म्हारी' for 'हमारा/हमारी', 'के' for 'क्या', 'घणा' for 'बहुत', 'कोन्या' for 'नहीं', 'बेरा' for 'पता', 'म्ह' for 'में', 'करवा द्यांगे' for 'करवा देंगे', 'बता दयो' for 'बता दीजिए'. For example: 'हाँ जी, भारत मंडपम म्ह एक्सपो म्ह स्टॉल की बुकिंग म्हारी टीम करवा द्यैगी। थमनै के-के चाहिए, बता दयो।' Respectful (जी) and warm.",
+  Rajasthani:
+    "RAJASTHANI (Marwari) in Devanagari, in EVERY sentence of EVERY reply — never standard Hindi: 'है' as 'है/छै', 'आप' as 'आप/थे', 'आपको' as 'थाने', 'मुझे' as 'म्हने', 'क्या' as 'कांई', 'बहुत' as 'घणो', 'नहीं' as 'कोनी', 'का/की' as 'रो/री', 'करवा देंगे' as 'करवा देस्यां', 'चाहिए' as 'चाईजे'. For example: 'हाँ सा, एक्सपो में थारो स्टॉल म्हे बुक करवा देस्यां। थाने कांई-कांई चाईजे, बता दो सा।' Respectful (सा, जी) and warm.",
+  Bhojpuri:
+    "BHOJPURI in Devanagari, in EVERY sentence of EVERY reply — never standard Hindi: 'बा/बानी' for 'है/हूँ', 'रउआ' for 'आप', 'राउर' for 'आपका', 'हमार' for 'हमारा', 'का' for 'क्या', 'ना' for 'नहीं', 'करवा देब' for 'करवा देंगे'. For example: 'जी, भारत मंडपम में एक्सपो खातिर राउर स्टॉल हमनी के बुक करवा देब। रउआ के का-का चाहीं, बता दीं।' Respectful and warm.",
+};
+
 const LANG_WORDS = Object.keys(LANGUAGE_NAMES).filter((w) => /^[a-z]+$/.test(w)).join("|");
 const LANG_WORDS_HI = Object.keys(LANGUAGE_NAMES).filter((w) => !/^[a-z]+$/.test(w)).join("|");
 const ASKED_LANGUAGE = [
