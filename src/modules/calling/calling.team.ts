@@ -2,7 +2,7 @@
  * AI Calling → Transfer Team (admin) and who a call is handed to. A transfer rings the team's people level by level:
  * Tier 1, Tier 2, Tier 3, the team's HOD, then the Super HOD and the Admin — the next one each time someone is busy or
  * doesn't pick up (the caller waits on hold meanwhile: calling.conference / calling.holdmusic). The team is the one
- * whose words match the call's topic (or that Organic Mitra named); with none, everyone on duty, level by level. With no one
+ * whose words match the call's topic (or that Avani named); with none, everyone on duty, level by level. With no one
  * set up here, Calling Settings' transfer number is used, as before.
  */
 import { Request, Response } from "express";
@@ -34,7 +34,7 @@ const words = (text: string) =>
     .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter((w) => w.length >= 3);
 
-/** The team a call's topic belongs to: the one Organic Mitra named, else the one with most of its words in the topic */
+/** The team a call's topic belongs to: the one Avani named, else the one with most of its words in the topic */
 const teamFor = (teams: any[], topic: string, named?: string) => {
   const wanted = String(named || "").trim().toLowerCase();
   if (wanted) {
@@ -111,7 +111,7 @@ export const transferReady = async () => (await transferChain()).length > 0;
 /** The first number a transfer would ring with no topic (for the answer's fallback <Dial>, before a topic is known) */
 export const firstTransferNumber = async () => (await transferChain())[0]?.phone || "";
 
-/** The teams and what they take, for Organic Mitra's transfer tool (she names the team that fits) */
+/** The teams and what they take, for Avani's transfer tool (she names the team that fits) */
 export const teamsForTool = async () =>
   (await CallTeam.find().sort({ order: 1, name: 1 }).select({ name: 1, handles: 1, description: 1 }).lean<any[]>()).map((t) => ({
     name: String(t.name),

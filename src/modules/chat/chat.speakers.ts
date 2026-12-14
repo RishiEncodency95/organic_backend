@@ -107,13 +107,13 @@ export class VisitorVoice {
       });
       this.sentSeconds = pcm.length / 32000;
       if (!res.ok) {
-        logger.warn(`Organic Mitra pipeline: the voice check got Deepgram ${res.status}: all kept`);
+        logger.warn(`Avani pipeline: the voice check got Deepgram ${res.status}: all kept`);
         return { keep: "all" };
       }
       const data: any = await res.json();
       words = data?.results?.channels?.[0]?.alternatives?.[0]?.words || [];
     } catch (error: any) {
-      logger.warn(`Organic Mitra pipeline: the voice check didn't answer in time (${error?.message}): all kept`);
+      logger.warn(`Avani pipeline: the voice check didn't answer in time (${error?.message}): all kept`);
       return { keep: "all" };
     }
     const turnFrom = (reference.length + GAP.length / 2) / 32000;

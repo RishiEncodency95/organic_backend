@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-/** The embedding of one passage of Organic Mitra's knowledge kept in the code (chat.preBooking.ts: the pre-booking master), made
+/** The embedding of one passage of Avani's knowledge kept in the code (chat.preBooking.ts: the pre-booking master), made
     once for its text and kept, so a restart or a new server doesn't make it again */
 const chatKnowledgeVectorSchema = new Schema(
   {

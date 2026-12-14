@@ -2,7 +2,7 @@
  * AI Calling — the ready-made agents (admin → AI Calling → Voice Agents): Bharat Organic Expo's helpline for incoming calls,
  * and the follow-up for people who filled a form on the website. Added once by themselves when the server starts (so
  * a new database, like the live one, has them too), and again by hand with "Add ready-made agents".
- * Organic Mitra's own rules (persona, Hindi style, prices, grief tone, call backs, ending) come first; these add what is
+ * Avani's own rules (persona, Hindi style, prices, grief tone, call backs, ending) come first; these add what is
  * special about each kind of call.
  */
 import { logger } from "../../utils/logger";
@@ -12,11 +12,11 @@ import { VoiceAgent } from "../../models/calling/VoiceAgent.model";
 export const PRESET_AGENTS = [
   {
     preset: "helpline",
-    name: "Organic Mitra — Expo Helpline",
+    name: "Avani — Expo Helpline",
     description: "Answers calls to the Bharat Organic Expo number: visiting, stalls, buyers, MSME support, sponsorship, call backs",
     direction: "inbound",
-    greeting: "नमो गंगे नमस्कार। मैं ऑर्गेनिक मित्र हूँ, भारत ऑर्गेनिक एक्सपो की सहायक। आपको किस नाम से बुलाऊँ?",
-    greetingAgain: "नमो गंगे नमस्कार {name} जी, मैं ऑर्गेनिक मित्र, भारत ऑर्गेनिक एक्सपो से। आपसे दोबारा बात करके अच्छा लगा। बताइए, आज मैं आपकी क्या सहायता कर सकती हूँ?",
+    greeting: "नमो गंगे नमस्कार। मैं अवनी हूँ, भारत ऑर्गेनिक एक्सपो की सहायक। आपको किस नाम से बुलाऊँ?",
+    greetingAgain: "नमो गंगे नमस्कार {name} जी, मैं अवनी, भारत ऑर्गेनिक एक्सपो से। आपसे दोबारा बात करके अच्छा लगा। बताइए, आज मैं आपकी क्या सहायता कर सकती हूँ?",
     outboundGreeting: "",
     instructions: `You answer calls to Bharat Organic Expo's phone number (the helpline). People call about:
 - visiting the expo: the dates (19–21 February 2027), the venue (Hall 12, Bharat Mandapam, New Delhi), free entry and the online visitor registration;
@@ -38,12 +38,12 @@ How to run the call:
   },
   {
     preset: "form-followup",
-    name: "Organic Mitra — Website Form Follow-up",
+    name: "Avani — Website Form Follow-up",
     description: "Calls people who filled a form on the website (an enquiry, a stall booking, a buyer or visitor registration)",
     direction: "outbound",
     greeting: "",
     greetingAgain: "",
-    outboundGreeting: "नमो गंगे नमस्कार {name} जी, मैं ऑर्गेनिक मित्र, भारत ऑर्गेनिक एक्सपो से बात कर रही हूँ। {purpose} क्या अभी दो मिनट बात हो सकती है?",
+    outboundGreeting: "नमो गंगे नमस्कार {name} जी, मैं अवनी, भारत ऑर्गेनिक एक्सपो से बात कर रही हूँ। {purpose} क्या अभी दो मिनट बात हो सकती है?",
     instructions: `You call people who filled a form on the Bharat Organic Expo website — an enquiry, a stall booking, a buyer or visitor registration, sponsorship or partnership. The call's reason says which form, and "ABOUT THIS PERSON" has what they wrote in it: use it, so they never repeat themselves. Never read the form out word for word.
 
 How to run the call:
@@ -86,10 +86,28 @@ const upgradeOldPresets = async () => {
   }
 };
 
+/* The assistant's name was "Organic Mitra" until 14 Dec 2026, now "Avani" (the name she gives in her video): put right
+   in every agent's own words, whatever else the team changed there ("आपकी ऑर्गेनिक मित्र", her tagline, stays) */
+const OLD_NAME = /(?<!आपकी )ऑर्गेनिक मित्र|(?<!your )Organic Mitra/;
+const OLD_NAMES = new RegExp(OLD_NAME.source, "g");
+const renameAgents = async () => {
+  const agents = await VoiceAgent.find({}).lean<any>();
+  for (const agent of agents) {
+    const $set: Record<string, string> = {};
+    for (const [key, value] of Object.entries(agent)) {
+      if (typeof value === "string" && OLD_NAME.test(value)) $set[key] = value.replace(OLD_NAMES, (m) => (m === "Organic Mitra" ? "Avani" : "अवनी"));
+    }
+    if (!Object.keys($set).length) continue;
+    await VoiceAgent.updateOne({ _id: agent._id }, { $set: { ...$set, updatedBy: "System" } });
+    logger.info(`AI Calling: the agent "${agent.name}" now calls her Avani`);
+  }
+};
+
 /** On the server's start: the ready-made agents, the first time only (an agent deleted later isn't added back) */
 export const seedPresetAgentsOnce = async () => {
   try {
     await upgradeOldPresets();
+    await renameAgents();
     const settings = await CallingSettings.findOne({ key: "calling" }).select({ agentsSeeded: 1 }).lean<any>();
     if (settings?.agentsSeeded) return;
     const added = await seedPresetAgents();

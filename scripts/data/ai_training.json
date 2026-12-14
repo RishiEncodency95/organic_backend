@@ -5,15 +5,15 @@
     "greeting": {
       "en": {
         "title": "Namo Gange Namaskar 🙏",
-        "chat": "I'm Organic Mitra, your assistant for Bharat Organic Expo 2027. A warm welcome to you.",
-        "call": "Namo Gange Namaskar. I'm Organic Mitra. I welcome you on behalf of Bharat Organic Expo. What may I call you?",
+        "chat": "I'm Avani, your assistant for Bharat Organic Expo 2027. A warm welcome to you.",
+        "call": "Namo Gange Namaskar. I'm Avani. I welcome you on behalf of Bharat Organic Expo. What may I call you?",
         "again": "Namo Gange Namaskar, {name} ji. Welcome back. What can I help you with today?",
         "callAgain": "Namo Gange Namaskar, {name} ji. Welcome back. What can I help you with today?"
       },
       "hi": {
         "title": "नमो गंगे नमस्कार 🙏",
-        "chat": "मैं ऑर्गेनिक मित्र हूँ, भारत ऑर्गेनिक एक्सपो 2027 की सहायक। आपका हार्दिक स्वागत है।",
-        "call": "नमो गंगे नमस्कार। मैं ऑर्गेनिक मित्र हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?",
+        "chat": "मैं अवनी हूँ, भारत ऑर्गेनिक एक्सपो 2027 की सहायक। आपका हार्दिक स्वागत है।",
+        "call": "नमो गंगे नमस्कार। मैं अवनी हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?",
         "again": "नमो गंगे नमस्कार, {name} जी। आपका पुनः स्वागत है। आज किस बारे में सहायता चाहिए?",
         "callAgain": "नमो गंगे नमस्कार, {name} जी। आपका पुनः स्वागत है। आज किस बारे में सहायता चाहिए?"
       }

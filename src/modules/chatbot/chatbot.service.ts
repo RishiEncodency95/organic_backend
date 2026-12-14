@@ -38,7 +38,7 @@ export const getOpenAI = (): OpenAI | null => {
 export const getConfigDoc = async () =>
   ChatbotConfig.findOneAndUpdate({ key: "main" }, { $setOnInsert: { key: "main" } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
 
-/** The chatbot's name in English and in Devanagari (admin → Chatbot Settings; "Organic Mitra" / "ऑर्गेनिक मित्र" until set) */
+/** The chatbot's name in English and in Devanagari (admin → Chatbot Settings; "Avani" / "अवनी" until set) */
 export const botNamesOf = (settings: ManagerSettings, site?: SiteSettings): Required<BotNames> => {
   const en = settings.identity?.name?.trim() || BOT_NAME;
   return { en, hi: site?.nameHi?.trim() || (en === BOT_NAME ? BOT_NAME_HI : en) };
@@ -174,7 +174,7 @@ export const getPublicSettings = async () => {
     // The chat window's background: the ghat artwork, or plain white (admin → Chatbot Settings)
     background: chatBackgroundOf(site),
     name: settings.identity?.name || "",
-    // The name in Devanagari, for the chat's Hindi lines ("ऑर्गेनिक मित्र से बात कीजिए")
+    // The name in Devanagari, for the chat's Hindi lines ("अवनी से बात कीजिए")
     nameHi: botNamesOf(settings, site).hi,
     subtitle: settings.identity?.subtitle || "",
     launcher: settings.identity?.launcher || "",

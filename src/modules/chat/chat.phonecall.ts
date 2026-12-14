@@ -1,5 +1,5 @@
 /*
- * "Call me now" from the website chat: the visitor asks to talk to the team, and Organic Mitra's phone line calls their mobile
+ * "Call me now" from the website chat: the visitor asks to talk to the team, and Avani's phone line calls their mobile
  * at once — a number verified with the WhatsApp OTP only (in this chat already, or just now in the chat's form). When
  * they pick up she says she is connecting them, and the call is handed to the Transfer Team level by level, as an
  * incoming call's transfer is (calling.bridge connectNow). The chat follows the call (ringing, connected, missed).
@@ -56,7 +56,7 @@ export const callMeNow = asyncHandler(async (req: Request, res: Response) => {
   const chat = await Chat.findOne({ sessionId }).select({ lead: 1, phoneVerifiedAt: 1, memory: 1, callNow: 1, callback: 1, messages: { $slice: -12 } }).lean<any>();
   if (!chat) return fail(res, "SESSION", "Please start the chat first.");
 
-  /* { ready: true }: the number Organic Mitra confirmed in the website's voice call (callNowFromVoice), called now that her
+  /* { ready: true }: the number Avani confirmed in the website's voice call (callNowFromVoice), called now that her
      line about it has been said and that call has ended */
   if (req.body?.ready === true) {
     const st = chat.callNow;
@@ -104,7 +104,7 @@ export const placeChatCall = async (sessionId: string, phone: string, chat: any)
   const blocked = await callBlocked(sessionId, phone);
   if (blocked) return blocked;
 
-  // What it is about (told to the senior): Organic Mitra's case notes, else their last words in the chat
+  // What it is about (told to the senior): Avani's case notes, else their last words in the chat
   const lastAsked = [...(chat?.messages || [])].reverse().find((m: any) => m.role === "user")?.content || "";
   const topic = String(chat?.memory?.need || lastAsked || "Wants to talk to the team").replace(/\s+/g, " ").trim().slice(0, 200);
   const name = chat?.lead?.name && chat.lead.name !== "Visitor" ? String(chat.lead.name) : "";
@@ -121,13 +121,13 @@ export const placeChatCall = async (sessionId: string, phone: string, chat: any)
     return { ok: true, callId: String(call?._id || ""), last4: phone.slice(-4) };
   } catch (error: any) {
     logger.warn(`Chatbot: "call me now" from chat ${sessionId} failed: ${error?.message}`);
-    return { ok: false, code: "FAILED", message: "The call couldn't be placed right now. Please ask Organic Mitra for a call back instead." };
+    return { ok: false, code: "FAILED", message: "The call couldn't be placed right now. Please ask Avani for a call back instead." };
   }
 };
 
 /** Why a call to them can't be placed now (no one to take it, a call just placed, enough today), or null */
 const callBlocked = async (sessionId: string, phone: string): Promise<{ ok: false; code: string; message: string } | null> => {
-  if (!(await callNowAvailable())) return { ok: false, code: "UNAVAILABLE", message: "Our team can't take a call right now. Please ask Organic Mitra for a call back instead." };
+  if (!(await callNowAvailable())) return { ok: false, code: "UNAVAILABLE", message: "Our team can't take a call right now. Please ask Avani for a call back instead." };
   // Limits (Calling Settings): one call from a chat in so many minutes, so many a day to one number
   const { chatCallGapMinutes, chatCallsPerDay, chatCallsPerChat } = await callingSettings();
   const recent = await PhoneCall.findOne({ fromChat: sessionId, createdAt: { $gt: new Date(Date.now() - chatCallGapMinutes * 60_000) } })
@@ -139,7 +139,7 @@ const callBlocked = async (sessionId: string, phone: string): Promise<{ ok: fals
   }
   const today = new Date(Date.now() - 24 * 60 * 60 * 1000);
   if ((await PhoneCall.countDocuments({ customer: phone, fromChat: { $exists: true }, createdAt: { $gt: today } })) >= chatCallsPerDay)
-    return { ok: false, code: "LIMIT", message: "We have already called this number several times today. Please ask Organic Mitra for a call back instead." };
+    return { ok: false, code: "LIMIT", message: "We have already called this number several times today. Please ask Avani for a call back instead." };
   // …and so many from one chat in a day (28 Nov 2026)
   if ((await PhoneCall.countDocuments({ fromChat: sessionId, createdAt: { $gt: today } })) >= chatCallsPerChat)
     return { ok: false, code: "CHAT_LIMIT", message: "Several calls were placed from this chat today. Please call our helpline to talk right away." };
@@ -226,7 +226,7 @@ export const callNowFromVoice = async (sessionId: string, args: { phone?: string
       .lean<{ createdAt?: Date }[]>()
       .catch(() => []);
     const newest = live[0]?.createdAt ? `${Math.round((Date.now() - new Date(live[0].createdAt).getTime()) / 1000)} s ago` : "—";
-    logger.warn(`Organic Mitra: call now OTP didn't match (…${String(st.phone).slice(-4)}, ${code.length} digits, try ${attempts}): ${live.length} code(s) still good, the newest sent ${newest} (${sessionId})`);
+    logger.warn(`Avani: call now OTP didn't match (…${String(st.phone).slice(-4)}, ${code.length} digits, try ${attempts}): ${live.length} code(s) still good, the newest sent ${newest} (${sessionId})`);
     if (attempts >= MAX_OTP_ATTEMPTS) {
       await set(null);
       return { ok: false, code: "NOT_VERIFIED", message: "the number couldn't be confirmed with the OTP" };
@@ -291,7 +291,7 @@ export const callMeStatus = asyncHandler(async (req: Request, res: Response) => 
     res.status(200).json(ApiResponse.ok("Call", { status: "unknown" }));
     return;
   }
-  // ringing their phone → talking with Organic Mitra → the team's phone ringing / on hold → with the team → over
+  // ringing their phone → talking with Avani → the team's phone ringing / on hold → with the team → over
   const transfer = call.transfer?.status || "";
   const status =
     call.status === "queued" || call.status === "ringing"

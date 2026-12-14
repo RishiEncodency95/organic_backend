@@ -20,10 +20,10 @@ const envSchema = z.object({
   // AI Keys
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default("gpt-5.4-mini"),
-  // Organic Mitra's voice (website chat): text-to-speech and speech-to-text. "marin": a calm female voice
+  // Avani's voice (website chat): text-to-speech and speech-to-text. "marin": a calm female voice
   OPENAI_TTS_MODEL: z.string().default("gpt-4o-mini-tts"),
   OPENAI_TTS_VOICE: z.string().default("marin"),
-  // Organic Mitra's spoken call (OpenAI Realtime over WebRTC)
+  // Avani's spoken call (OpenAI Realtime over WebRTC)
   OPENAI_REALTIME_MODEL: z.string().default("gpt-realtime-mini"),
   OPENAI_REALTIME_VOICE: z.string().default("marin"),
   OPENAI_TRANSCRIBE_MODEL: z.string().default("gpt-4o-mini-transcribe"),
@@ -48,7 +48,7 @@ const envSchema = z.object({
   // Empty = Deepgram's words are used as they are.
   SARVAM_STT_MODEL: z.string().default("saarika:v2.5"),
 
-  // Organic Mitra's voice: "elevenlabs" (below) or "sarvam" (above). Sarvam, then OpenAI, take over when ElevenLabs isn't set
+  // Avani's voice: "elevenlabs" (below) or "sarvam" (above). Sarvam, then OpenAI, take over when ElevenLabs isn't set
   // up or fails (no credits left, a refused key).
   TTS_PROVIDER: z.enum(["sarvam", "elevenlabs", "cartesia"]).default("sarvam"),
   /* Cartesia (cartesia.ai, 27 Nov 2026): Sonic voices, Hindi ones too (Sindhu…); a key from play.cartesia.ai → API Keys.
@@ -87,11 +87,11 @@ const envSchema = z.object({
   // Silence (ms) after which Deepgram decides the visitor has finished speaking in a call
   DEEPGRAM_ENDPOINTING_MS: z.coerce.number().default(600),
 
-  // Organic Mitra's spoken call: "pipeline" = Deepgram hears, OpenAI (OPENAI_MODEL) thinks, Sarvam speaks
+  // Avani's spoken call: "pipeline" = Deepgram hears, OpenAI (OPENAI_MODEL) thinks, Sarvam speaks
   // (needs all three keys); "realtime" = OpenAI Realtime does everything. The pipeline falls back to realtime.
   CALL_ENGINE: z.enum(["pipeline", "realtime"]).default("pipeline"),
 
-  // AI Calling: Organic Mitra on real phone calls through Plivo (the same pipeline as the website call)
+  // AI Calling: Avani on real phone calls through Plivo (the same pipeline as the website call)
   PLIVO_AUTH_ID: z.string().optional(),
   PLIVO_AUTH_TOKEN: z.string().optional(),
   // The Plivo number calls go out from (E.164, e.g. +918031931931)

@@ -103,7 +103,7 @@ export const getChatUsage = asyncHandler(async (req: Request, res: Response) => 
   const visitors = new Set(chats.map((c) => c.visitor?.ip).filter(Boolean)).size;
   const tracked = rows.filter((r) => r.tracked);
   const costUsd = p.costUsd || 0;
-  // This month against the budget (Organic Mitra's Module 31: the website and AI Calling together), and the alerts sent
+  // This month against the budget (Avani's Module 31: the website and AI Calling together), and the alerts sent
   const [state, alerts] = await Promise.all([budgetState().catch(() => null), alertsThisMonth().catch(() => [])]);
   const budget = state ? { ...state, spentInr: round(state.spentInr, 2), ordinaryShare: round(state.ordinaryShare, 3), alerts } : null;
   res.status(200).json(

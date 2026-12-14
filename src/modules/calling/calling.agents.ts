@@ -1,6 +1,6 @@
 /*
  * AI Calling — voice agents and their knowledge files (admin → AI Calling → Voice Agents / Knowledge Base).
- * Every agent is Organic Mitra with this agent's greeting, instructions (its purpose and script), knowledge files and voice.
+ * Every agent is Avani with this agent's greeting, instructions (its purpose and script), knowledge files and voice.
  */
 import mongoose from "mongoose";
 import { ApiError } from "../../utils/ApiError";
@@ -100,7 +100,7 @@ export const deleteAgent = async (id: string) => {
 
 /**
  * The agent for a call: the one chosen (an outgoing call's, the number's), else the default — each only if it handles
- * this kind of call; none = Organic Mitra as she is
+ * this kind of call; none = Avani as she is
  */
 export const agentFor = async (direction: "inbound" | "outbound", ...ids: (string | null | undefined)[]) => {
   const handles = { active: true, direction: { $in: [direction, "both"] as (typeof DIRECTIONS)[number][] } };
@@ -123,7 +123,7 @@ export const agentVoice = (agent: any): Partial<VoiceConfig> | undefined => {
   return undefined;
 };
 
-/** The agent's own rules for its calls, added after Organic Mitra's */
+/** The agent's own rules for its calls, added after Avani's */
 export const agentRules = (agent: any) =>
   agent?.instructions?.trim()
     ? `THIS CALL'S AGENT ("${agent.name}"): what the Bharat Organic Expo team set up for these calls. Follow it, within all the rules above:\n${agent.instructions.trim()}${
@@ -131,7 +131,7 @@ export const agentRules = (agent: any) =>
       }`
     : "";
 
-/** "{name}" in an agent's greeting: the name Organic Mitra knows them by, or left out; "{purpose}": why she is calling */
+/** "{name}" in an agent's greeting: the name Avani knows them by, or left out; "{purpose}": why she is calling */
 export const fillGreeting = (greeting: string, called: string, purpose = "") =>
   (called
     ? greeting.replace(/\{name\}/g, called)

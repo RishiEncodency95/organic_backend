@@ -102,7 +102,7 @@ export const chatTrackSchema = z.object({
     .refine((b) => b.messages?.length || b.feedback, "Nothing to save"),
 });
 
-// A reply to read out in Organic Mitra's voice / the website's abuse report
+// A reply to read out in Avani's voice / the website's abuse report
 export const chatSpeakSchema = z.object({
   body: z.object({ text: z.string().trim().min(1, "Nothing to read out").max(1500, "Text is too long") }),
 });

@@ -1,5 +1,5 @@
 /*
- * The website Organic Mitra reads and answers from: only approved addresses — the expo's own site, bharatorganicexpo.com
+ * The website Avani reads and answers from: only approved addresses — the expo's own site, bharatorganicexpo.com
  * (CHATBOT_APPROVED_SITES can list others, comma-separated). A staging, local or any other copy of the site is never
  * read: the live site is read instead.
  */

@@ -42,7 +42,7 @@ import * as phonecall from "./chat.phonecall";
 
 const router = Router();
 
-// The visitor's voice recording (Organic Mitra's mic button): at most about a minute of speech
+// The visitor's voice recording (Avani's mic button): at most about a minute of speech
 const uploadAudio = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 4 * 1024 * 1024, files: 1 },
@@ -51,7 +51,7 @@ const uploadAudio = multer({
 // AI Training files: PDF, Word (.docx), .txt, .md or .csv
 const uploadTrainingFile = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 1 } });
 
-// ---- Public: website chatbot (Organic Mitra) ----
+// ---- Public: website chatbot (Avani) ----
 router.post("/chat/lead", chatLeadLimiter, validateRequest(chatLeadSchema), startChat);
 // The visitor's name (asked first in the chat); resumes their earlier chat from the same IP + name
 router.post("/chat/start", chatLeadLimiter, validateRequest(chatStartSchema), startByName);
@@ -60,12 +60,12 @@ router.post("/chat/resume", chatUpdatesLimiter, validateRequest(chatResumeSchema
 router.post("/chat/history", chatHistoryLimiter, validateRequest(chatHistorySchema), getChatHistory);
 router.post("/chat/track", chatTrackLimiter, validateRequest(chatTrackSchema), trackChat);
 router.post("/chat", chatLimiter, validateRequest(chatMessageSchema), sendChatMessage);
-// Organic Mitra's voice: a reply read out (MP3), and what the visitor said turned into text
+// Avani's voice: a reply read out (MP3), and what the visitor said turned into text
 router.post("/chat/speak", chatVoiceLimiter, validateRequest(chatSpeakSchema), speakText);
 router.post("/chat/transcribe", chatTranscribeLimiter, uploadAudio.single("audio"), transcribeAudio);
 // The website's filter caught an abusive message: the fourth in one chat blocks the IP for a day
 router.post("/chat/abuse", chatTrackLimiter, validateRequest(chatAbuseSchema), reportAbuse);
-// A spoken call with Organic Mitra (OpenAI Realtime over WebRTC): open, save each turn, run its tools, end
+// A spoken call with Avani (OpenAI Realtime over WebRTC): open, save each turn, run its tools, end
 router.post("/chat/call", chatCallLimiter, startCall);
 router.post("/chat/call/turn", chatDuringCallLimiter, callTurn);
 router.post("/chat/call/tool", chatDuringCallLimiter, callTool);
@@ -100,7 +100,7 @@ router.post("/admin/chats/visitors/:key/unblock", ...canEdit, unblockVisitor);
 router.post("/admin/chats/visitors/:key/close", ...canEdit, closeVisitorChats);
 router.post("/admin/chats/visitors/:key/clear", ...canEdit, clearVisitorChats);
 router.delete("/admin/chats/visitors/:key/history", ...canEdit, deleteVisitorHistory);
-// AI Training: instructions, notes and files Organic Mitra learns from; greeting / ending / contact details; a test chat
+// AI Training: instructions, notes and files Avani learns from; greeting / ending / contact details; a test chat
 router.get("/admin/chats/training/emotions", ...canView, emotions.listEmotions);
 router.post("/admin/chats/training/emotions/import", ...canEdit, emotions.importEmotions);
 router.post("/admin/chats/training/emotions", ...canEdit, emotions.createEmotion);
@@ -120,7 +120,7 @@ router.post("/admin/chats/reindex", ...canEdit, reindexTraining);
 router.get("/admin/chats/:id", ...canView, getChatById);
 // The whole chat in another language, to read (the chat isn't changed)
 router.post("/admin/chats/:id/translate", ...canView, translateChat);
-// Live chat (Chat Conversations): take the chat over from Organic Mitra, write or send a file to the visitor, hand it back
+// Live chat (Chat Conversations): take the chat over from Avani, write or send a file to the visitor, hand it back
 router.post("/admin/chats/:id/takeover", ...canEdit, takeoverChat);
 router.post("/admin/chats/:id/release", ...canEdit, releaseChat);
 router.post("/admin/chats/:id/reply", ...canEdit, replyToChat);

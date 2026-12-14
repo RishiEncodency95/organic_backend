@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * Each WhatsApp OTP Organic Mitra's chat sent (28 Nov 2026): for the call now or a call back, to which number, from which chat —
+ * Each WhatsApp OTP Avani's chat sent (28 Nov 2026): for the call now or a call back, to which number, from which chat —
  * counted for the limits in Calling Settings ("Call me now": OTPs from one chat and to one number in a day). Kept two
  * days, then removed by itself.
  */

@@ -1,5 +1,5 @@
 /*
- * Admin → AI Chatbot → Cartesia Keys (28 Nov 2026): the Cartesia accounts lined up for Organic Mitra's voice (cartesiaPool) —
+ * Admin → AI Chatbot → Cartesia Keys (28 Nov 2026): the Cartesia accounts lined up for Avani's voice (cartesiaPool) —
  * each one's API key and Admin key, its credits (total, used, left: from Cartesia by its Admin key, else counted by this
  * app), and whether it speaks now, waits its turn or is used up. Added, edited and removed here; keys checked with
  * Cartesia before they are saved, saved encrypted, never shown in full.

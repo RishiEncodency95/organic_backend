@@ -9,7 +9,7 @@ import { DIARIZE_PARAMS, separateVoices, type SpokenWord } from "./chat.speakers
 /*
  * Admin → Demo Bot → Voice separation: a recording from the admin's microphone (two people talking, a TV behind…) is
  * written down by Deepgram with its voices told apart (diarize), as the website's voice call now does — each voice's
- * words in order, and what Organic Mitra would keep (the first voice, the visitor's) and leave out (30 Nov 2026).
+ * words in order, and what Avani would keep (the first voice, the visitor's) and leave out (30 Nov 2026).
  */
 export const separateVoicesDemo = asyncHandler(async (req: Request, res: Response) => {
   const file = (req as Request & { file?: Express.Multer.File }).file;

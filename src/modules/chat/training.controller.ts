@@ -20,11 +20,11 @@ import { forSpeech, forVoice, streamSpeech, voiceLabel } from "./chat.voice";
  *   POST   /admin/chats/training/file        form: file (PDF, .docx, .txt, .md, .csv), title?, always?
  *   PUT    /admin/chats/training/:id         { title?, content?, enabled?, always? }
  *   DELETE /admin/chats/training/:id
- *   POST   /admin/chats/training/test        { message, history? } → Organic Mitra's reply, nothing saved
- *   GET    /admin/chats/training/speak?text  the reply read out in Organic Mitra's voice (MP3)
+ *   POST   /admin/chats/training/test        { message, history? } → Avani's reply, nothing saved
+ *   GET    /admin/chats/training/speak?text  the reply read out in Avani's voice (MP3)
  *   GET    /admin/chats/training/settings    greeting, ending message and contact details
  *   PUT    /admin/chats/training/settings    { greeting?, ending?, contact?, warnings? }; null = back to the built-in one
- *   GET    /admin/chats/training/knowledge   what Organic Mitra already knows without being taught
+ *   GET    /admin/chats/training/knowledge   what Avani already knows without being taught
  *   POST   /admin/chats/reindex              makes any missing passages again
  */
 
@@ -145,7 +145,7 @@ export const deleteTraining = asyncHandler(async (req: Request, res: Response) =
 
 const DONE = /^(ok(ay)?|thanks?|thank (you|u)|bye|good ?bye|dhanyavaad|dhanyawad|shukriya|theek hai|thik hai|bas|that'?s all|nothing( else)?|no thanks?)\b[\s\w!.🙏]*$/i;
 
-// POST /admin/chats/training/test — Organic Mitra's reply with everything taught, as a visitor would get it (nothing saved)
+// POST /admin/chats/training/test — Avani's reply with everything taught, as a visitor would get it (nothing saved)
 export const testTraining = asyncHandler(async (req: Request, res: Response) => {
   const message = text(req.body?.message, 1500);
   if (!message) throw ApiError.badRequest("Type a message");
@@ -188,7 +188,7 @@ export const testTraining = asyncHandler(async (req: Request, res: Response) => 
   );
 });
 
-// GET /admin/chats/training/speak?text= — a test reply read out in Organic Mitra's voice
+// GET /admin/chats/training/speak?text= — a test reply read out in Avani's voice
 export const speakTraining = asyncHandler(async (req: Request, res: Response) => {
   const said = forSpeech(text(req.query.text, 600));
   if (!said) throw ApiError.badRequest("Nothing to read out");
@@ -202,10 +202,10 @@ export const getTrainingSettings = asyncHandler(async (_req: Request, res: Respo
 export const saveTrainingSettings = asyncHandler(async (req: Request, res: Response) => {
   const { greeting, ending, contact, warnings } = req.body || {};
   const data = await training.saveSettings({ greeting, ending, contact, warnings }, await adminName(req));
-  res.status(200).json(ApiResponse.ok("Saved: Organic Mitra uses it from the next message", data));
+  res.status(200).json(ApiResponse.ok("Saved: Avani uses it from the next message", data));
 });
 
-// GET /admin/chats/training/knowledge — what Organic Mitra already knows: its basics, services, the Manager's sources, its rules
+// GET /admin/chats/training/knowledge — what Avani already knows: its basics, services, the Manager's sources, its rules
 export const getTrainingKnowledge = asyncHandler(async (_req: Request, res: Response) => {
   const sections = knowledgeSections();
   const services = sections

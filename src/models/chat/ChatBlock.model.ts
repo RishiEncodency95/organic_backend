@@ -1,8 +1,8 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * Organic Mitra (website chat) — an IP's abuse warnings and blocks. Three warnings in one chat, then the fourth abusive message
- * blocks that visitor's browser (their chat) for a day (Organic Mitra's manual) — not the IP: everyone else on it (an office
+ * Avani (website chat) — an IP's abuse warnings and blocks. Three warnings in one chat, then the fourth abusive message
+ * blocks that visitor's browser (their chat) for a day (Avani's manual) — not the IP: everyone else on it (an office
  * Wi-Fi, a mobile network) chats on. The team can block the whole IP for good, or lift blocks, in admin → Chatbot →
  * Chat Visitors.
  */

@@ -5,13 +5,13 @@ import { siteUrl } from "./chat.sites";
 import { embed, forget } from "./chat.training";
 
 /*
- * Organic Mitra reads the Bharat Organic Expo website by itself (as Design House's assistant does): every page in its sitemap, with
+ * Avani reads the Bharat Organic Expo website by itself (as Design House's assistant does): every page in its sitemap, with
  * the menus, buttons and footer that repeat on every page left out. Each page becomes passages with embeddings, and the
  * passages closest to a visitor's question go with it. Rebuilt daily; unchanged text keeps its embedding, so a rebuild
  * only pays for what changed. Admin → AI Training → Website shows the pages and can re-read them now.
  */
 
-// The website to read: an approved address only (Organic Mitra's manual), never a staging or local copy
+// The website to read: an approved address only (Avani's manual), never a staging or local copy
 export { siteUrl };
 
 const REBUILD_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -90,7 +90,7 @@ const toChunks = ({ url, title, lines }: { url: string; title: string; lines: st
 
 let building = false;
 
-/** Reads the website and refreshes what Organic Mitra knows from it. Only one runs at a time. */
+/** Reads the website and refreshes what Avani knows from it. Only one runs at a time. */
 export const rebuildWebsite = async () => {
   if (building) return { skipped: "A website read is already running" };
   if (!process.env.OPENAI_API_KEY) return { skipped: "No OpenAI key configured" };
@@ -107,7 +107,7 @@ export const rebuildWebsite = async () => {
           try {
             pages.push(await readPage(base, path));
           } catch (error: any) {
-            logger.warn(`Organic Mitra website: could not read ${path}: ${error?.message}`);
+            logger.warn(`Avani website: could not read ${path}: ${error?.message}`);
           }
         }
       })
@@ -148,7 +148,7 @@ export const rebuildWebsite = async () => {
 
     forget();
     const summary = { site: base, pages: pages.length, passages: passages.size, embedded: fresh.length, removed: removed.length };
-    logger.info(`Organic Mitra website knowledge rebuilt: ${JSON.stringify(summary)}`);
+    logger.info(`Avani website knowledge rebuilt: ${JSON.stringify(summary)}`);
     return summary;
   } finally {
     building = false;
@@ -162,7 +162,7 @@ export const startWebsiteSchedule = () => {
       const latest = await ChatWebPassage.findOne().sort({ updatedAt: -1 }).select("updatedAt").lean();
       if (!latest || Date.now() - new Date(latest.updatedAt as Date).getTime() > REBUILD_EVERY_MS) await rebuildWebsite();
     } catch (error: any) {
-      logger.error(`Organic Mitra website knowledge: rebuild failed: ${error?.message}`);
+      logger.error(`Avani website knowledge: rebuild failed: ${error?.message}`);
     }
   };
   setTimeout(tick, 30_000).unref();

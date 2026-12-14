@@ -1,7 +1,7 @@
 /*
  * AI Calling — a transfer the agent stays on (Calling Settings → "stay on the call after a transfer"): a 3-way call.
  *
- * When Organic Mitra hands a call over, Plivo moves the caller into a Multiparty Call (/calling/plivo/conference). A moment
+ * When Avani hands a call over, Plivo moves the caller into a Multiparty Call (/calling/plivo/conference). A moment
  * later she joins it again as an "ai-agent" participant — a new line with the same conversation, in which she listens
  * and answers only when someone says her name — and the team member's phone is dialled into it. What happens in it comes
  * to /calling/plivo/mpc-status: the team member joined (she introduces the case), left (she talks with the caller again)
@@ -262,7 +262,7 @@ const teamNotReached = async (callId: string, configId?: string) => {
     line.prompt(
       `THE SENIOR COULDN'T BE REACHED (busy, or they didn't pick up${waited ? ", though they were rung again and again while the caller waited on hold" : ""}). Tell the caller kindly, in their language — "${
         waited ? "आपके इंतज़ार के लिए धन्यवाद। " : ""
-      }मुझे खेद है कि इस समय कोई संबंधित अधिकारी लाइव बातचीत के लिए उपलब्ध नहीं है। मैं आपका अनुरोध तत्काल प्राथमिकता पर भेज रही हूँ। आप आधिकारिक हेल्पलाइन पर भी संपर्क कर सकते हैं।" (Organic Mitra's manual V1.4, Module 07, with their name ("[नाम] जी, ") at the start when you know it; the request goes now, so it isn't lost if they hang up) — and arrange the call back from the team now (request_callback, on their number unless they give another), then carry on helping them. Don't end the call yourself: they hang up when they like (or say goodbye).`
+      }मुझे खेद है कि इस समय कोई संबंधित अधिकारी लाइव बातचीत के लिए उपलब्ध नहीं है। मैं आपका अनुरोध तत्काल प्राथमिकता पर भेज रही हूँ। आप आधिकारिक हेल्पलाइन पर भी संपर्क कर सकते हैं।" (Avani's manual V1.4, Module 07, with their name ("[नाम] जी, ") at the start when you know it; the request goes now, so it isn't lost if they hang up) — and arrange the call back from the team now (request_callback, on their number unless they give another), then carry on helping them. Don't end the call yourself: they hang up when they like (or say goodbye).`
     );
     return;
   }
@@ -292,7 +292,7 @@ export const teamAnswer = async (callId: string, configId?: string, attempt?: nu
     const declined = call?.transfer?.status === "declined";
     return `<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n  <Speak language="hi-IN" voice="WOMAN">${escapeXml(
       declined
-        ? "नमस्ते। ग्राहक ने अभी कॉल न जोड़ने को कहा है, ऑर्गेनिक मित्र उनकी सहायता कर रही है। धन्यवाद।"
+        ? "नमस्ते। ग्राहक ने अभी कॉल न जोड़ने को कहा है, अवनी उनकी सहायता कर रही है। धन्यवाद।"
         : "नमस्ते। यह कॉल अब किसी और अधिकारी ने ले ली है, या ग्राहक ने कॉल समाप्त कर दी है। धन्यवाद।"
     )}</Speak>\n  <Hangup/>\n</Response>`;
   }
@@ -330,7 +330,7 @@ export const teamAccept = async (callId: string, digits: string, configId?: stri
     logger.info(`AI Calling: the team member pressed 1 for ${callId} (ring ${attempt || "?"}), but the caller isn't waiting any more`);
     return `<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n  <Speak language="hi-IN" voice="WOMAN">${escapeXml(
       call?.transfer?.status === "declined"
-        ? "ग्राहक ने अभी कॉल न जोड़ने को कहा है, ऑर्गेनिक मित्र उनकी सहायता कर रही है। धन्यवाद।"
+        ? "ग्राहक ने अभी कॉल न जोड़ने को कहा है, अवनी उनकी सहायता कर रही है। धन्यवाद।"
         : "यह कॉल अब किसी और अधिकारी ने ले ली है, या ग्राहक ने कॉल समाप्त कर दी है। धन्यवाद।"
     )}</Speak>\n  <Hangup/>\n</Response>`;
   }

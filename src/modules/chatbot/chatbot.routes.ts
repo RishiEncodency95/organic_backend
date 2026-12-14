@@ -66,7 +66,7 @@ router.post("/admin/chatbot/offtopic-alerts/test", ...canEdit, testOffTopicAlert
 // Cost Analytics: OpenAI, Deepgram, Sarvam, ElevenLabs and Plivo, day by day for a period
 router.get("/admin/chatbot/costs", ...canView, getCosts);
 router.get("/admin/chatbot/settings/voices", ...canView, listVoices);
-// Developers: Organic Mitra's steps as they happen (admin → AI Chatbot → Demo Bot)
+// Developers: Avani's steps as they happen (admin → AI Chatbot → Demo Bot)
 router.get("/admin/chatbot/demo/trace", ...canView, demoTrace);
 // Developers: a recording's voices told apart, as the website's voice call does (admin → Demo Bot → Voice separation)
 const uploadDemoAudio = multer({

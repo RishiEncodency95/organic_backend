@@ -43,11 +43,11 @@ import {
  * Manager's identity (saved to its draft and published copy together); everything else is ChatbotConfig.site.
  */
 
-/** Sarvam speakers for bulbul:v4-flash (female first: Organic Mitra is a woman); any other speaker name can be typed in the admin.
+/** Sarvam speakers for bulbul:v4-flash (female first: Avani is a woman); any other speaker name can be typed in the admin.
     Each one checked against the model's own list (28 Nov 2026). */
 const SARVAM_SPEAKERS = [
   // Sanchita, Ritu, Roopa and Aarti (28 Nov 2026: the team's picks in Sarvam's playground). Sanchita's calm and low
-  // "Advertisement" voice is Organic Mitra's default; her massy one is ads_informal, and Assistant & IVR is assistant. Ritu's
+  // "Advertisement" voice is Avani's default; her massy one is ads_informal, and Assistant & IVR is assistant. Ritu's
   // "Advertisement" voice (massy, high-energy) is one of her two ad styles; Roopa in every Hindi style (narration: low,
   // hushed and full)
   "sanchita_hi_ads_formal",
@@ -93,9 +93,9 @@ const settingsView = (doc: any) => {
   const site = (doc.site || {}) as SiteSettings;
   return {
     name: identity.name || BOT_NAME,
-    // In Devanagari, for the Hindi lines ("मैं ऑर्गेनिक मित्र…", "ऑर्गेनिक मित्र से बात कीजिए")
+    // In Devanagari, for the Hindi lines ("मैं अवनी…", "अवनी से बात कीजिए")
     nameHi: botNamesOf({ identity }, site).hi,
-    // "" = the built-in Organic Mitra picture
+    // "" = the built-in Avani picture
     avatar: /^https?:\/\//.test(identity.avatar || "") ? identity.avatar : "",
     holdMinutes: holdMinutesOf(site),
     voice: voiceConfig(),
@@ -104,7 +104,7 @@ const settingsView = (doc: any) => {
     calls: callLimits(),
     callback: callbackSettings(),
     // General questions (who the PM is, a recipe…) answered briefly per chat; then she checks whether anything about
-    // Bharat Organic Expo remains and closes politely (Organic Mitra's Module 31)
+    // Bharat Organic Expo remains and closes politely (Avani's Module 31)
     generalLimit: generalLimit(),
     // Off-topic messages a typed chat may have, then the next one closes it for this many minutes (0 = never)
     offTopicBlock: offTopicBlockSettings(),
@@ -146,8 +146,8 @@ const settingsView = (doc: any) => {
 const samples = async () => {
   const [lines, names] = await Promise.all([getTrainingSettings().catch(() => null), getBotNames()]);
   return {
-    hi: withBotName(lines?.greeting.hi.call || "नमो गंगे नमस्कार। मैं ऑर्गेनिक मित्र हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?", names),
-    en: withBotName(lines?.greeting.en.call || "Namo Gange Namaskar. I'm Organic Mitra. I welcome you on behalf of Bharat Organic Expo. What may I call you?", names),
+    hi: withBotName(lines?.greeting.hi.call || "नमो गंगे नमस्कार। मैं अवनी हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?", names),
+    en: withBotName(lines?.greeting.en.call || "Namo Gange Namaskar. I'm Avani. I welcome you on behalf of Bharat Organic Expo. What may I call you?", names),
   };
 };
 
@@ -157,7 +157,7 @@ const fresh = async () => {
   return doc;
 };
 
-/** Where this month's spend stands against the budget (Organic Mitra's Module 31), and the alerts already sent this month */
+/** Where this month's spend stands against the budget (Avani's Module 31), and the alerts already sent this month */
 export const budgetStatus = async () => {
   const [state, alerts] = await Promise.all([budgetState(), alertsThisMonth().catch(() => [])]);
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -282,7 +282,7 @@ export const saveChatbotSettings = asyncHandler(async (req: Request, res: Respon
   }
   if (body.background !== undefined) $set["site.look.background"] = body.background === "white" ? "white" : "default";
 
-  // Organic Mitra's Module 31: the monthly budget (0 = no limit) and its protected reserve, who is emailed, and a visitor's day
+  // Avani's Module 31: the monthly budget (0 = no limit) and its protected reserve, who is emailed, and a visitor's day
   if (body.budget && typeof body.budget === "object") {
     const b = body.budget as Record<string, unknown>;
     const monthlyInr = Math.round(numberIn(b.monthlyInr, 0, 10_000_000, "Monthly budget"));
@@ -542,7 +542,7 @@ export const testVoice = asyncHandler(async (req: Request, res: Response) => {
     ...(v.sarvamLoudness !== undefined ? { sarvamLoudness: Number(v.sarvamLoudness) } : {}),
   });
   const typed = String(req.body?.text || "").trim().slice(0, 300);
-  const text = typed || withBotName("नमो गंगे नमस्कार। मैं ऑर्गेनिक मित्र हूँ। बताइए, किस तरह मदद कर सकती हूँ?", await getBotNames());
+  const text = typed || withBotName("नमो गंगे नमस्कार। मैं अवनी हूँ। बताइए, किस तरह मदद कर सकती हूँ?", await getBotNames());
   try {
     const audio = await tryVoice(await forVoice(text), voice);
     // (an MP3, or a WAV)

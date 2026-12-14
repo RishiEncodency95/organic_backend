@@ -1,7 +1,7 @@
 /*
- * AI Calling: answering a phone call with Organic Mitra (as the agent set for the number or the call), placing one, and
+ * AI Calling: answering a phone call with Avani (as the agent set for the number or the call), placing one, and
  * keeping each call's record (OrganicPhoneCall). What is said goes on the call's chat (OrganicChat, source "phone"),
- * one per caller number, so Organic Mitra remembers a caller on their next call and the team sees phone calls in Chat
+ * one per caller number, so Avani remembers a caller on their next call and the team sees phone calls in Chat
  * Conversations and Leads like website chats.
  */
 import { traceStep } from "../chat/chat.trace";
@@ -63,7 +63,7 @@ export const tenDigits = (phone: string) => String(phone || "").replace(/\D/g, "
 
 const helplineDigits = () => CONTACT.helpline.replace(/\D/g, "").slice(-10);
 
-/** The caller's chat: their latest open phone chat (Organic Mitra carries on from it), or a new one */
+/** The caller's chat: their latest open phone chat (Avani carries on from it), or a new one */
 const phoneChat = async (customer: string) => {
   const key = `phone-${customer || "unknown"}`;
   const chat = customer
@@ -76,7 +76,7 @@ const phoneChat = async (customer: string) => {
 };
 
 /**
- * Plivo's answer webhook: the call is answered (an incoming call, or one Organic Mitra placed). Returns the XML that opens the
+ * Plivo's answer webhook: the call is answered (an incoming call, or one Avani placed). Returns the XML that opens the
  * audio stream, with what the phone line needs once it connects (the pipeline's own claim token, the greeting…).
  */
 export const answerCall = async (p: { callUuid: string; direction: "inbound" | "outbound"; from: string; to: string; placedCallId?: string; configId?: string }) => {
@@ -101,20 +101,20 @@ export const answerCall = async (p: { callUuid: string; direction: "inbound" | "
     ...(number ? { numberId: number._id } : {}),
   };
 
-  // (Organic Mitra's Module 31: once the whole monthly budget is used, the caller hears the helpline instead)
+  // (Avani's Module 31: once the whole monthly budget is used, the caller hears the helpline instead)
   if (!pipelineAvailable() || !callAvailable() || !(await callAllowedByBudget("phone"))) {
     logger.warn(`AI Calling: call ${p.callUuid} not taken (the voice pipeline is off, today's call minutes are used up or the month's budget is)`);
-    await PhoneCall.updateOne(placed ? { _id: placed._id } : { callUuid: p.callUuid }, { $set: { ...record, status: "failed", hangupCause: "Organic Mitra unavailable" } }, { upsert: !placed }).catch(() => undefined);
+    await PhoneCall.updateOne(placed ? { _id: placed._id } : { callUuid: p.callUuid }, { $set: { ...record, status: "failed", hangupCause: "Avani unavailable" } }, { upsert: !placed }).catch(() => undefined);
     return { xml: unavailableXml(helplineDigits()) };
   }
 
   const found = await phoneChat(customer);
   const { key, sessionId } = found;
   // A bulk-calling contact, or a call about a website form: their name and what is known about them (the name only
-  // when Organic Mitra doesn't know them yet)
+  // when Avani doesn't know them yet)
   const contact = placed?.contactId ? await CampaignContact.findById(placed.contactId).select({ name: 1, notes: 1 }).lean<any>() : null;
   const listName = !found.chat?.lead?.name || found.chat.lead.name === "Visitor" ? String(placed?.contactName || contact?.name || "").trim() : "";
-  // Organic Mitra's brief knows their number is theirs (it is saved on the chat just below), and the list's name
+  // Avani's brief knows their number is theirs (it is saved on the chat just below), and the list's name
   const chat = { ...(found.chat || {}), lead: { ...(found.chat?.lead || {}), ...(listName ? { name: listName } : {}), ...(mobile ? { phone: mobile } : {}) } };
   const visitor: PhoneVisitor = { ip: key, userAgent: `Phone call (Plivo, ${direction})` };
   const visitorName = (chat?.visitorName as string) || listName || `Caller ${customer ? `XXXXXX${customer.slice(-4)}` : "(hidden number)"}`;
@@ -128,7 +128,7 @@ export const answerCall = async (p: { callUuid: string; direction: "inbound" | "
     { upsert: true }
   );
 
-  // The agent's own greeting if it has one (a repeat caller: its "welcome back"), else Organic Mitra's (an outgoing call opens
+  // The agent's own greeting if it has one (a repeat caller: its "welcome back"), else Avani's (an outgoing call opens
   // with why she is calling)
   const own = speakAs === "outbound" ? agent?.outboundGreeting : agent?.greeting;
   const again = speakAs === "inbound" ? agent?.greetingAgain : "";
@@ -215,7 +215,7 @@ export const answerCall = async (p: { callUuid: string; direction: "inbound" | "
   return { xml: streamXml(`${publicWsUrl()}/api/calling/plivo/ws?token=${token}`, team, noise), token, line };
 };
 
-/** Organic Mitra calls someone: the call is placed with Plivo, which then asks the answer webhook (with this call's id) */
+/** Avani calls someone: the call is placed with Plivo, which then asks the answer webhook (with this call's id) */
 export const placeOutboundCall = async (o: {
   to: string;
   purpose?: string;
@@ -236,8 +236,8 @@ export const placeOutboundCall = async (o: {
   const mobile = tenDigits(o.to);
   if (!mobile) throw ApiError.badRequest("Enter a valid 10-digit Indian mobile number");
   if (!publicUrl()) throw new ApiError(503, "AI Calling isn't set up: CALLING_PUBLIC_URL is missing on the server");
-  if (!pipelineAvailable() || !callAvailable()) throw new ApiError(503, "Organic Mitra can't make calls right now (the voice pipeline is off or today's call minutes are used up)");
-  if (!(await callAllowedByBudget("phone"))) throw new ApiError(503, "Organic Mitra can't make calls right now: this month's chatbot budget is used up (admin → Chatbot Settings → Budget)");
+  if (!pipelineAvailable() || !callAvailable()) throw new ApiError(503, "Avani can't make calls right now (the voice pipeline is off or today's call minutes are used up)");
+  if (!(await callAllowedByBudget("phone"))) throw new ApiError(503, "Avani can't make calls right now: this month's chatbot budget is used up (admin → Chatbot Settings → Budget)");
   if (!o.connect && (await callingSettings()).outboundHoursOnly && !inCallingHours())
     throw ApiError.badRequest("Outgoing calls are allowed only between 9 AM and 9 PM (IST). Calling Settings can switch this check off for tests.");
   const caller = await callerNumber(o.configId, o.numberId);

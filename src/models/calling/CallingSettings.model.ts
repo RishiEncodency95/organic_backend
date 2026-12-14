@@ -10,7 +10,7 @@ const callingSettingsSchema = new Schema(
     // A person in the team the agent can hand a live call to ("" = no transfers)
     transferNumber: { type: String, trim: true, default: "" },
     recordCalls: { type: Boolean },
-    // Recorded only once the caller allows it: she asks after their name (Organic Mitra's manual). Off by default: the team
+    // Recorded only once the caller allows it: she asks after their name (Avani's manual). Off by default: the team
     // records every call from the start
     recordingConsent: { type: Boolean },
     // Said after the greeting on recorded calls (when she doesn't ask)
@@ -30,7 +30,7 @@ const callingSettingsSchema = new Schema(
     // iPhone that declines answers with Live Voicemail) never joins the call, and the next one is rung (on by default)
     teamPressToJoin: { type: Boolean },
     // The senior doesn't pick up: the caller waits on hold (music) this many minutes while the senior is rung again,
-    // and Organic Mitra asks them to stay on the line every holdWaitSeconds
+    // and Avani asks them to stay on the line every holdWaitSeconds
     holdMinutes: { type: Number },
     holdWaitSeconds: { type: Number },
     // "Call me now" in the website chat: on or off, the gap between two calls from one chat (minutes), and the most

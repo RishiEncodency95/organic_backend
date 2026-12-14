@@ -1,5 +1,5 @@
 /*
- * The phone line, made to look like the website's call socket, so Organic Mitra's call pipeline (chat.pipeline.ts) runs a
+ * The phone line, made to look like the website's call socket, so Avani's call pipeline (chat.pipeline.ts) runs a
  * phone call exactly as it runs the website call.
  *
  * Plivo opens a WebSocket here (from the answer webhook's <Stream>) with the one-time token the pipeline gave the call.
@@ -157,7 +157,7 @@ const MAX_VOLUME = 2.5;
 
 const misheard = (text: string, logprobs?: { logprob: number }[]) =>
   FOREIGN_LETTERS.test(text) || Boolean(logprobs?.length && logprobs.reduce((sum, w) => sum + w.logprob, 0) / logprobs.length < LEAST_CONFIDENCE);
-/* Her name, on a 3-way call: never taken for a noise. The mixed line is heard less surely, and "ऑर्गेनिक मित्र, सुन रही हो?" was
+/* Her name, on a 3-way call: never taken for a noise. The mixed line is heard less surely, and "अवनी, सुन रही हो?" was
    dropped as one — her answer cancelled — so she seemed not to hear (24 Nov 2026) */
 const NAMED = new RegExp(SAUMYA_CALLED, "iu");
 
@@ -295,7 +295,7 @@ class PhoneLine {
         this.streamId = String(msg.start?.streamId || msg.streamId || "");
         const callUuid = String(msg.start?.callId || this.start.callUuid || "");
         logger.info(`AI Calling: line open for ${callUuid} (${this.sessionId})`);
-        traceStep(this.sessionId, "phone", "stream", "the call's audio reached Organic Mitra");
+        traceStep(this.sessionId, "phone", "stream", "the call's audio reached Avani");
         // Started within the call, so everything she says (even after Deepgram hears them) is in the agent's voice
         this.line.within(() =>
           startPipelineCall(this.line, this.sessionId, this.instructions, this.name, this.close, {
@@ -384,7 +384,7 @@ class PhoneLine {
     }
   }
 
-  /* ── From Organic Mitra (the pipeline) ── */
+  /* ── From Avani (the pipeline) ── */
 
   private fromSaumya(data: string | Buffer) {
     if (Buffer.isBuffer(data)) {

@@ -1,5 +1,5 @@
 /*
- * The API keys of Organic Mitra's voice services — Deepgram (hears), Sarvam (writes down, speaks), ElevenLabs (speaks) — saved
+ * The API keys of Avani's voice services — Deepgram (hears), Sarvam (writes down, speaks), ElevenLabs (speaks) — saved
  * from the admin (Service Keys & Credits) and put in place of the .env's while the server runs: every part that reads
  * env.DEEPGRAM_API_KEY / SARVAM_API_KEY / ELEVENLABS_API_KEY uses the saved one at once, with nothing else changed.
  * Removed from the admin: the .env's again. Read at start and every minute (another server may have saved one).

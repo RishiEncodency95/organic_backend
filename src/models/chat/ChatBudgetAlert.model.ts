@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * Organic Mitra's Module 31 budget alerts (chat.budget): one row per month and threshold the chatbot's AI and voice spend
+ * Avani's Module 31 budget alerts (chat.budget): one row per month and threshold the chatbot's AI and voice spend
  * crossed (50 / 75 / 90 / 100 % of the ordinary budget, half the protected reserve, the whole budget), so each alert goes
  * out once a month however many servers or restarts there are, and the team can see when each was reached.
  */

@@ -1,5 +1,5 @@
 /*
- * The WhatsApp OTPs Organic Mitra's chat sends (28 Nov 2026), within Calling Settings' limits ("Call me now"): so many from one
+ * The WhatsApp OTPs Avani's chat sends (28 Nov 2026), within Calling Settings' limits ("Call me now"): so many from one
  * chat and so many to one number in a day, the call now's and the call back's together. Past them none is sent — each is
  * a paid WhatsApp message, and asking for the call again and again sent more (three a try, with no end to the tries).
  */
@@ -29,7 +29,7 @@ export const otpLimitReached = async (sessionId: string, phone: string): Promise
 export const sendWithinLimits = async (sessionId: string, phone: string, kind: "call" | "callback" | "packages", send: () => Promise<boolean>): Promise<boolean | OtpLimit> => {
   const limit = await otpLimitReached(sessionId, phone);
   if (limit) {
-    logger.warn(`Organic Mitra: no ${kind} OTP to …${phone.slice(-4)} — ${limit === "chat" ? "this chat's" : "this number's"} OTPs for the day are used up (${sessionId})`);
+    logger.warn(`Avani: no ${kind} OTP to …${phone.slice(-4)} — ${limit === "chat" ? "this chat's" : "this number's"} OTPs for the day are used up (${sessionId})`);
     return limit;
   }
   const sent = await send();

@@ -23,7 +23,7 @@ const BATCH_MESSAGES = 30;
 const CACHE_MS = 30 * 60 * 1000;
 const cache = new Map<string, { at: number; texts: (string | null)[] }>();
 
-const SYSTEM = `You translate a website chat between a visitor and Organic Mitra (Bharat Organic Expo's assistant) so that the team can read it.
+const SYSTEM = `You translate a website chat between a visitor and Avani (Bharat Organic Expo's assistant) so that the team can read it.
 Translate EACH message into the language asked, as a native speaker would write it: Hinglish = Hindi in Roman letters; Haryanvi, Bhojpuri and other dialects in Devanagari, in that dialect; every other language in its own script.
 Keep the meaning and the tone, and keep names, numbers, prices, dates, phone numbers, links and emojis exactly as they are. Translate everything else, including words in any other language inside a message. A message already in that language comes back as it is.
 Never add, drop, merge or explain anything. Return JSON: {"t": ["…", "…"]} — one string per message, in the same order and the same number.`;

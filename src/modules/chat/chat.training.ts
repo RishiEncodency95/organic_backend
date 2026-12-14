@@ -12,8 +12,8 @@ import { BUILT_IN_WARNINGS, setSavedWarnings, WARNING_FIELDS, warningLines, type
 const pdfParse = require("pdf-parse");
 
 /*
- * Admin → Chatbot → AI Training: what the team teaches Organic Mitra, and her greeting / ending / contact details. Nothing
- * here retrains the model: instructions and "always" notes go into Organic Mitra's rules with every reply, and the other notes
+ * Admin → Chatbot → AI Training: what the team teaches Avani, and her greeting / ending / contact details. Nothing
+ * here retrains the model: instructions and "always" notes go into Avani's rules with every reply, and the other notes
  * and files are split into passages; the passages closest to the visitor's question (by embeddings) go with it.
  */
 
@@ -23,7 +23,7 @@ const CHUNK_CHARS = 900;
 const MAX_CHUNKS = 340;
 export const EMBEDDING_MODEL = "text-embedding-3-small";
 export const EMBEDDING_SIZE = 512;
-const MIN_SCORE = 0.3; // passages less related than this are not given to Organic Mitra
+const MIN_SCORE = 0.3; // passages less related than this are not given to Avani
 const BRAND = "Bharat Organic Expo";
 
 /* ── Reading an uploaded file ── */
@@ -138,19 +138,19 @@ export const prepare = async (item: TrainingDoc) => {
 export type GreetingLines = { title: string; chat: string; call: string; again: string; callAgain: string };
 export type ContactDetails = { phones: string[]; emails: string[]; whatsapp: string; address: string; hours: string; website: string };
 
-// The opening lines and the closing, from Organic Mitra's manual (v2.0: SC01 and SC53); {name} is their name
+// The opening lines and the closing, from Avani's manual (v2.0: SC01 and SC53); {name} is their name
 const BUILT_IN_GREETING: Record<"en" | "hi", GreetingLines> = {
   en: {
     title: "Namo Gange Namaskar 🙏",
-    chat: "I'm Organic Mitra, your assistant for Bharat Organic Expo 2027. A warm welcome to you.",
-    call: "Namo Gange Namaskar. I'm Organic Mitra. I welcome you on behalf of Bharat Organic Expo. What may I call you?",
+    chat: "I'm Avani, your assistant for Bharat Organic Expo 2027. A warm welcome to you.",
+    call: "Namo Gange Namaskar. I'm Avani. I welcome you on behalf of Bharat Organic Expo. What may I call you?",
     again: "Namo Gange Namaskar, {name} ji. Welcome back. What can I help you with today?",
     callAgain: "Namo Gange Namaskar, {name} ji. Welcome back. What can I help you with today?",
   },
   hi: {
     title: "नमो गंगे नमस्कार 🙏",
-    chat: "मैं ऑर्गेनिक मित्र हूँ, भारत ऑर्गेनिक एक्सपो 2027 की सहायक। आपका हार्दिक स्वागत है।",
-    call: "नमो गंगे नमस्कार। मैं ऑर्गेनिक मित्र हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?",
+    chat: "मैं अवनी हूँ, भारत ऑर्गेनिक एक्सपो 2027 की सहायक। आपका हार्दिक स्वागत है।",
+    call: "नमो गंगे नमस्कार। मैं अवनी हूँ। भारत ऑर्गेनिक एक्सपो की ओर से आपका स्वागत करती हूँ। आपको किस नाम से बुलाऊँ?",
     again: "नमो गंगे नमस्कार, {name} जी। आपका पुनः स्वागत है। आज किस बारे में सहायता चाहिए?",
     callAgain: "नमो गंगे नमस्कार, {name} जी। आपका पुनः स्वागत है। आज किस बारे में सहायता चाहिए?",
   },
@@ -281,7 +281,7 @@ const contactRules = (c?: ContactDetails) => {
   return parts.length ? `CONTACT DETAILS FROM THE ${BRAND.toUpperCase()} TEAM (official and current: when someone asks how to reach us, give exactly these):\n${parts.join("\n")}` : "";
 };
 
-/* ── In Organic Mitra's rules ── */
+/* ── In Avani's rules ── */
 let rulesCache: { at: number; text: string } | null = null;
 let index: { url: string; title: string; text: string; vector: Float32Array; norm: number }[] | null = null;
 const RULES_CACHE_MS = 30_000;
@@ -310,7 +310,7 @@ export const rulesText = async (): Promise<string> => {
   const rules = items.filter((i) => i.kind === "instruction").map(take).filter(Boolean);
   const facts = items.filter((i) => i.kind !== "instruction").map(take).filter(Boolean);
   const saved = current || (await loadSettings());
-  // Organic Mitra's manual (SC53): the closing, the closing after grief, and when they don't want to talk further
+  // Avani's manual (SC53): the closing, the closing after grief, and when they don't want to talk further
   const close = { ...BUILT_IN_ENDING, ...(saved.ending || {}) };
   const ending = [
     `ENDING: when the visitor is finished ("thanks, that's all", "bye", "bas itna hi"), or says no to your asking whether they need anything else ("nahi", "bas", "kuch nahi", "no"; a bare "no" after anything else, such as an answer you gave, is NOT a goodbye: ask what they mean), reply with exactly this, in their language (and nothing more), {name} being their first name (without a name: "धन्यवाद जी।" / "Thank you."):\nEnglish: ${close.en}\nHindi / Hinglish: ${close.hi}`,
@@ -334,7 +334,7 @@ export const rulesText = async (): Promise<string> => {
   return text;
 };
 
-// The team's notes and files, and the pages Organic Mitra read from the website (chat.website)
+// The team's notes and files, and the pages Avani read from the website (chat.website)
 const loadIndex = async () => {
   const [items, pages] = await Promise.all([
     ChatTraining.find({ enabled: true, kind: { $ne: "instruction" }, always: { $ne: true } }).select("title chunks").lean(),
@@ -356,10 +356,10 @@ const loadIndex = async () => {
 
 /** Loads the passages in the background at start, so the first search (a question in a call) doesn't wait for them */
 export const warmPassages = () => {
-  if (!index) loadIndex().catch((error) => logger.warn(`Organic Mitra training passages not loaded at start: ${error?.message}`));
+  if (!index) loadIndex().catch((error) => logger.warn(`Avani training passages not loaded at start: ${error?.message}`));
 };
 
-/** How many passages Organic Mitra can search from the team's notes and files */
+/** How many passages Avani can search from the team's notes and files */
 export const passageCount = async () => (index || (await loadIndex())).filter((p) => !p.url).length;
 
 /** The team's passages closest to the question */
@@ -387,7 +387,7 @@ export const contextFor = async (question: string) => {
     const [rules, passages] = await Promise.all([rulesText(), search(question)]);
     return { rules, passages };
   } catch (error: any) {
-    logger.warn(`Organic Mitra training context unavailable: ${error?.message}`);
+    logger.warn(`Avani training context unavailable: ${error?.message}`);
     return { rules: "", passages: [] };
   }
 };

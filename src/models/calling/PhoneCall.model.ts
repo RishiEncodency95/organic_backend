@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * AI Calling — one phone call with Organic Mitra through Plivo (admin → AI Calling → Call Logs / Recordings).
+ * AI Calling — one phone call with Avani through Plivo (admin → AI Calling → Call Logs / Recordings).
  * What was said is kept on the call's chat (OrganicChat, `sessionId`), like a website call; this is the call itself:
  * who, when, how long, how it ended, its recording and its cost.
  */
@@ -24,7 +24,7 @@ const phoneCallSchema = new Schema(
       default: "queued",
       index: true,
     },
-    // Outbound: why Organic Mitra is calling (shapes her opening), and who placed the call
+    // Outbound: why Avani is calling (shapes her opening), and who placed the call
     purpose: { type: String, trim: true },
     // Asked for in the website chat ("call me now"): that chat's session, and what it was about (handed to the team)
     fromChat: { type: String, trim: true, index: true },

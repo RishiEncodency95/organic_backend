@@ -12,8 +12,8 @@ import { markRemoved } from "../chat/chat.removed";
 import { deleteCallRecording } from "./calling.settings";
 
 /*
- * AI Calling → Callers: everyone Organic Mitra has talked with on the phone, one row per number (as Chat Visitors is for the
- * website chat): their name, their calls in and out, the last one, and what Organic Mitra remembers of them. The team can make
+ * AI Calling → Callers: everyone Avani has talked with on the phone, one row per number (as Chat Visitors is for the
+ * website chat): their name, their calls in and out, the last one, and what Avani remembers of them. The team can make
  * her forget a caller (their phone chats are closed: on the next call she asks their name again, while the call logs,
  * recordings and conversations stay for the team), or delete everything of theirs (calls, recordings — from Plivo too —
  * and conversations).
@@ -41,13 +41,13 @@ type CallerRow = {
   lastAt: Date;
   lastDirection: "inbound" | "outbound";
   lastStatus: string;
-  // Organic Mitra knows them (an open phone chat with their name / memory): she greets them by name next time
+  // Avani knows them (an open phone chat with their name / memory): she greets them by name next time
   known: boolean;
   summary: string;
   callback: string | null;
 };
 
-/** Every caller, with their calls summed up and what Organic Mitra remembers of them */
+/** Every caller, with their calls summed up and what Avani remembers of them */
 // (`period`: only their calls in it — Caller History's Today / Yesterday / Last 7 days… 28 Nov 2026)
 const allCallers = async (period: { from?: Date; to?: Date } = {}): Promise<CallerRow[]> => {
   const when = { ...(period.from ? { $gte: period.from } : {}), ...(period.to ? { $lte: period.to } : {}) };
@@ -115,7 +115,7 @@ const allCallers = async (period: { from?: Date; to?: Date } = {}): Promise<Call
 
 export type CallerFilter = "all" | "inbound" | "outbound" | "known" | "today";
 
-// GET /api/admin/calling/callers?search&filter — everyone Organic Mitra has talked with on the phone
+// GET /api/admin/calling/callers?search&filter — everyone Avani has talked with on the phone
 export const listCallers = asyncHandler(async (req: Request, res: Response) => {
   // A period (from / to, ISO): the callers with a call in it, their calls in it
   const at = (v: unknown) => {
@@ -167,7 +167,7 @@ const customerParam = (req: Request) => {
 };
 
 // GET /api/admin/calling/callers/:customer — one caller: their calls (each with its cost), what they cost in all (the
-// phone line and Organic Mitra's AI), and their conversations with Organic Mitra
+// phone line and Avani's AI), and their conversations with Avani
 export const getCaller = asyncHandler(async (req: Request, res: Response) => {
   const customer = customerParam(req);
   const [calls, chats, rate] = await Promise.all([
@@ -196,7 +196,7 @@ export const getCaller = asyncHandler(async (req: Request, res: Response) => {
       .lean<any[]>(),
     usdToInr(),
   ]);
-  // Organic Mitra's AI for their calls (OpenAI, Deepgram, Sarvam, ElevenLabs), kept per conversation (chat.usage)
+  // Avani's AI for their calls (OpenAI, Deepgram, Sarvam, ElevenLabs), kept per conversation (chat.usage)
   const sessions = [...new Set([...calls.map((c) => c.sessionId), ...chats.map((c) => c.sessionId)].filter(Boolean).map(String))];
   const [ai] = sessions.length
     ? await ChatUsage.aggregate([
@@ -274,7 +274,7 @@ export const getCaller = asyncHandler(async (req: Request, res: Response) => {
   );
 });
 
-// POST /api/admin/calling/callers/:customer/forget — Organic Mitra forgets them: on their next call she asks their name again
+// POST /api/admin/calling/callers/:customer/forget — Avani forgets them: on their next call she asks their name again
 export const forgetCaller = asyncHandler(async (req: Request, res: Response) => {
   const customer = customerParam(req);
   const by = await adminName(req);

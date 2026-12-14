@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * What Organic Mitra's AI and voice services were used for, per chat and day (admin → AI Chatbot → Chatbot Usage, and the AI
+ * What Avani's AI and voice services were used for, per chat and day (admin → AI Chatbot → Chatbot Usage, and the AI
  * cost of a phone call): OpenAI tokens, speech-to-text seconds, characters spoken, voice-call time, and their cost in
  * US dollars at the list prices of chat.usage.ts. Kept from 17 Nov 2026 on; older chats have none.
  */
@@ -51,7 +51,7 @@ const chatUsageSchema = new Schema(
       cartesia: { type: Number, default: 0 },
     },
     llmCalls: { type: Number, default: 0 },
-    /* Fair use (Organic Mitra's Module 31), the visitor's day in the typed chat: her ordinary replies (not about Bharat Organic Expo's
+    /* Fair use (Avani's Module 31), the visitor's day in the typed chat: her ordinary replies (not about Bharat Organic Expo's
        services or a need of theirs) and the general questions she answered (chat.budget) */
     replies: { type: Number, default: 0 },
     general: { type: Number, default: 0 },

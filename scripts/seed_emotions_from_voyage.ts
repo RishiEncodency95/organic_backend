@@ -1,7 +1,7 @@
 /**
- * Organic Mitra's Emotions (admin → AI Training → Emotions) copied from Moksha Voyage's database, where the team imported
+ * Avani's Emotions (admin → AI Training → Emotions) copied from Moksha Voyage's database, where the team imported
  * them for Saumya (there is no file of them anywhere, only that database). Each script is copied with its group,
- * guidance, phrases and level; "Saumya" / "Moksha Voyage" in them become "Organic Mitra" / "Bharat Organic Expo". Then
+ * guidance, phrases and level; "Saumya" / "Moksha Voyage" in them become "Avani" / "Bharat Organic Expo". Then
  * their phrases and embeddings are made as an import in the admin makes them (needs OPENAI_API_KEY).
  *
  *   VOYAGE_MONGODB_URI="<Moksha Voyage's MongoDB URI>" npm run seed:emotions
@@ -21,11 +21,11 @@ export const asBharat = (text: unknown) =>
   String(text ?? "")
     .replace(/Moksha\s+Voyage/gi, "Bharat Organic Expo")
     .replace(/मोक्ष\s+(?:वॉयेज|वोयाज|वॉयज|वोयेज)/g, "भारत ऑर्गेनिक एक्सपो")
-    .replace(/Moksha\s+Sa(?:a)?thi/gi, "Organic Mitra")
-    .replace(/मोक्ष\s+साथी/g, "ऑर्गेनिक मित्र")
-    .replace(/Saumya/g, "Organic Mitra")
+    .replace(/Moksha\s+Sa(?:a)?thi/gi, "Avani")
+    .replace(/मोक्ष\s+साथी/g, "अवनी")
+    .replace(/Saumya/g, "Avani")
     .replace(/saumya/g, "organic mitra")
-    .replace(/सौम्या/g, "ऑर्गेनिक मित्र");
+    .replace(/सौम्या/g, "अवनी");
 
 type Source = { kind?: string; group?: string; no?: string; title?: string; phrases?: string[]; hi?: string; en?: string; guide?: string; level?: number; enabled?: boolean; order?: number };
 

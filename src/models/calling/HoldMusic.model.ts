@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 /**
  * AI Calling — the music a caller hears while a transfer connects (admin → Calling Settings → Music while connecting):
- * one file (MP3 or WAV, up to 5 MB), kept here so the server can hand it to Plivo and play it on Organic Mitra's line.
+ * one file (MP3 or WAV, up to 5 MB), kept here so the server can hand it to Plivo and play it on Avani's line.
  */
 const holdMusicSchema = new Schema(
   {

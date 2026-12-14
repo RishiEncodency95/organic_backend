@@ -1,5 +1,5 @@
 /*
- * Cartesia Keys (admin → AI Chatbot, 28 Nov 2026): the Cartesia accounts lined up for Organic Mitra's voice, each recharged by
+ * Cartesia Keys (admin → AI Chatbot, 28 Nov 2026): the Cartesia accounts lined up for Avani's voice, each recharged by
  * the team. The first in the line with credits speaks. The moment Cartesia says its credits are used up (or refuses its
  * key), the next one says that same line and speaks from then on (chat.voice's cartesiaOpen); and every few minutes the
  * one speaking is checked by its Admin key, so the switch comes before a line fails. Its credits back (a recharge, a new

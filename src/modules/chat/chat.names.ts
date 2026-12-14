@@ -7,7 +7,7 @@ import { fromCompletion, recordUsage } from "./chat.usage";
 
 /*
  * Is it someone's name? (2 Dec 2026: "So imagine kariye", "Aa chaliye", "Bole ki", "Humko ek", "Badhiya badhiya", "Hawas",
- * "Chaddi Sultan", "King", "Swrvices" and "Organic Mitra" were saved as visitors' names — half a sentence cut at a pause in a
+ * "Chaddi Sultan", "King", "Swrvices" and "Avani" were saved as visitors' names — half a sentence cut at a pause in a
  * call, an everyday word, a rude word or a joke, a typo, her own name.) A quick look first (looksLikeName: no model, for
  * the call's early look at Deepgram's words); a bare answer is then put to the model (nameByModel) before it is saved.
  */
@@ -73,7 +73,7 @@ const VERB_END = /(?:िए|िये|इए|इये|िएगा|ियेग
 // through others)
 let botNames: Set<string> | null = null;
 const botNamesSet = () =>
-  (botNames ||= new Set([BOT_NAME, BOT_NAME_HI, "organic mitra", "organic", "mitra", "ऑर्गेनिक", "मित्र", "ऑर्गनिक मित्र", "saumya", "soumya"].filter(Boolean).map(keyOf)));
+  (botNames ||= new Set([BOT_NAME, BOT_NAME_HI, "avni", "awani", "अवनि", "organic mitra", "organic", "mitra", "ऑर्गेनिक", "मित्र", "ऑर्गनिक मित्र", "saumya", "soumya"].filter(Boolean).map(keyOf)));
 
 const wordsOf = (text: string) =>
   text
@@ -95,7 +95,7 @@ export const looksLikeName = (text: string): boolean => {
   return !isObscene(text) && !isAbusive(text);
 };
 
-/** Her own name said alone ("ऑर्गेनिक मित्र?", "Organic Mitra"): they are calling her, not telling theirs */
+/** Her own name said alone ("अवनी?", "Avani"): they are calling her, not telling theirs */
 export const isBotName = (text: string) => {
   const words = wordsOf(text);
   return words.length === 1 && botNamesSet().has(keyOf(words[0]));

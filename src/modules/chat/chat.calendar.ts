@@ -1,5 +1,5 @@
 /*
- * Today's date and the Hindu festival dates, as Organic Mitra is told them with every reply, so she never guesses a date or a
+ * Today's date and the Hindu festival dates, as Avani is told them with every reply, so she never guesses a date or a
  * year: "kab tha" gets this year's date that has passed, "kab hai / kab aayega" the next one. The model's own idea of
  * festival dates is often wrong (a festival that has passed told as coming, the wrong year), so only these dates count.
  *
@@ -132,7 +132,7 @@ const USUAL_MONTH: Record<string, string> = {
 const when = (f: Festival) => `${spell(f.date)}${f.end ? ` to ${spell(f.end)}` : ""}${f.note ? ` (${f.note})` : ""}`;
 
 /**
- * What Organic Mitra is told about today and the festivals. For each festival its LAST date (passed) and its NEXT one are
+ * What Avani is told about today and the festivals. For each festival its LAST date (passed) and its NEXT one are
  * worked out here, so she never has to pick from a list (she used to give this year's passed date as "coming").
  */
 /* Each festival's own dates aren't listed here (that was ~2,000 tokens with every message): the ones the visitor names

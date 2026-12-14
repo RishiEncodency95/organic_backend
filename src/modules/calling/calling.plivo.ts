@@ -106,7 +106,7 @@ export const streamXml = (wsUrl: string, team?: TeamDial, noise?: { level: numbe
       : ""
   }\n</Response>`;
 
-/** When Organic Mitra can't take the call: a short line, then the call ends */
+/** When Avani can't take the call: a short line, then the call ends */
 export const unavailableXml = (helpline: string) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n  <Speak language="en-IN" voice="WOMAN">Sorry, we cannot take this call right now. Please call our helpline ${escapeXml(
     helpline.split("").join(" ")
@@ -131,8 +131,8 @@ export const afterTransferXml = (answered: boolean, said?: string) =>
     ? `<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n  <Hangup/>\n</Response>`
     : `<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n  ${said || `<Speak language="hi-IN" voice="WOMAN">${escapeXml(TEAM_BUSY_SPOKEN)}</Speak>`}\n  <Hangup/>\n</Response>`;
 
-/* All seniors busy (a transfer not picked up): what the caller hears when Organic Mitra isn't on the call any more — said by
-   Plivo's voice, so in plain words. (On a 3-way call Organic Mitra says it herself: calling.conference teamNotReached) */
+/* All seniors busy (a transfer not picked up): what the caller hears when Avani isn't on the call any more — said by
+   Plivo's voice, so in plain words. (On a 3-way call Avani says it herself: calling.conference teamNotReached) */
 export const TEAM_BUSY_SPOKEN =
   "माफ़ कीजिए, हमारे सभी अधिकारी अभी दूसरी कॉल पर व्यस्त हैं। आपका कॉल-बैक नोट कर लिया गया है — जैसे ही कोई अधिकारी उपलब्ध होंगे, वे आपको तुरंत कॉल करेंगे। धन्यवाद।";
 

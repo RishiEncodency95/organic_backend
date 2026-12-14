@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * Admin → AI Training → Emotions: the team's scripts for how Organic Mitra answers a feeling ("मैं बहुत परेशान हूँ", a loss,
+ * Admin → AI Training → Emotions: the team's scripts for how Avani answers a feeling ("मैं बहुत परेशान हूँ", a loss,
  * loneliness…), grouped by the document they came from, with each group's guidance (levels, words to avoid). Only the
  * script(s) closest to the visitor's words are given to her with that reply (chat.emotions), never all of them: her
  * rules stay short, so her replies stay fast.

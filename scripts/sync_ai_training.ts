@@ -1,7 +1,7 @@
 /**
  * Brings admin → Chatbot → AI Training on this server's database to the state in scripts/data/ai_training.json
  * (run once after deploying, e.g. on Coolify where the live database is separate: `npm run sync:ai-training`, then
- * restart the app so Organic Mitra reloads what she knows):
+ * restart the app so Avani reloads what she knows):
  * - every instruction, note and file in the export is added, or updated when one with the same title is there; notes
  *   and files get their search passages made again (OpenAI embeddings — needs OPENAI_API_KEY);
  * - the greeting, ending message and contact details are set as in the export.

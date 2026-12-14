@@ -5,9 +5,9 @@ import { isAbusive } from "./chat.guards";
 import { saysTeamClosing, saysTeamFinalWarning, saysTeamWarning, warningLines, withName } from "./chat.warnings";
 
 /*
- * Abusive words in the website chat (Organic Mitra's manual): three warnings in one chat — the website filter's and Organic Mitra's own,
+ * Abusive words in the website chat (Avani's manual): three warnings in one chat — the website filter's and Avani's own,
  * counted together on the server — then the fourth closes the chat for 24 hours, every time: it opens again by itself
- * (Organic Mitra's manual V1.4, Module 03; before 26 Nov 2026 a second block lasted until the team lifted it). The team can
+ * (Avani's manual V1.4, Module 03; before 26 Nov 2026 a second block lasted until the team lifted it). The team can
  * open it earlier (admin → Chat Visitors → Unblock). Only that visitor's browser is blocked, not their IP (the team's
  * own block in Chat Visitors is the whole IP's, and lasts until they lift it).
  */
@@ -16,7 +16,7 @@ import { saysTeamClosing, saysTeamFinalWarning, saysTeamWarning, warningLines, w
 export const STRIKES_TO_BLOCK = 4;
 export const STRIKE_BLOCK_MS = 24 * 60 * 60 * 1000;
 
-/** Her line when the chat closes for abusive words (typed chat), with their first name when known — Organic Mitra's Behaviour
+/** Her line when the chat closes for abusive words (typed chat), with their first name when known — Avani's Behaviour
     Warning & Complaint Protocol, message 04 (24 Nov 2026); the second time, until the team opens it */
 const named = (line: string, name?: string) =>
   name?.trim() ? line.split("[N]").join(name.trim()) : line.replace(/^\[N\]\s*(?:जी|ji),\s*/iu, "").replace(/^./u, (c) => c.toUpperCase());

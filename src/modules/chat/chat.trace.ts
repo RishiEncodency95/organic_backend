@@ -1,5 +1,5 @@
 /*
- * Admin → AI Chatbot → Demo Bot (developers): which part of Organic Mitra works on a message or a call, step by step — the
+ * Admin → AI Chatbot → Demo Bot (developers): which part of Avani works on a message or a call, step by step — the
  * visitor's words, Deepgram hearing them, Sarvam writing them down, an approved answer, the knowledge search, OpenAI,
  * her voice (Sarvam / ElevenLabs), the phone line (Plivo), a transfer — so the page can light its flow as it happens.
  * Kept in memory only (the last few minutes, a few hundred steps): nothing is saved and nothing waits for it.
@@ -22,7 +22,7 @@ export type TraceStep =
   | "reply" // the reply went to the visitor
   | "lead" // a call back / lead went to the team
   | "plivo" // a phone call was answered (Plivo)
-  | "stream" // the call's audio reached Organic Mitra
+  | "stream" // the call's audio reached Avani
   | "transfer" // she is handing the call to the team
   | "ring" // a senior's phone is rung
   | "senior" // the senior joined

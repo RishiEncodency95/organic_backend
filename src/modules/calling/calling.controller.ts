@@ -60,7 +60,7 @@ const signed = async (req: Request) => {
 
 const query = (req: Request, key: string) => (typeof req.query[key] === "string" ? (req.query[key] as string) : undefined);
 
-// POST /api/calling/plivo/answer — a call is answered: Organic Mitra (as its agent) takes it
+// POST /api/calling/plivo/answer — a call is answered: Avani (as its agent) takes it
 export const plivoAnswer = asyncHandler(async (req: Request, res: Response) => {
   if (!(await signed(req))) {
     res.status(403).type("text/plain").send("Forbidden");
@@ -531,7 +531,7 @@ export const putCallingSettings = asyncHandler(async (req: Request, res: Respons
   );
 });
 
-// POST /api/admin/calling/calls { to, purpose, agentId, numberId } — Organic Mitra calls this number now
+// POST /api/admin/calling/calls { to, purpose, agentId, numberId } — Avani calls this number now
 export const makeCall = asyncHandler(async (req: Request, res: Response) => {
   const call = await placeOutboundCall({
     to: String(req.body.to || ""),
@@ -592,7 +592,7 @@ export const callingOverview = asyncHandler(async (req: Request, res: Response) 
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// GET /api/admin/calling/leads?page&q&callback&from&to — people Organic Mitra spoke to on the phone who gave their details or asked for a call back
+// GET /api/admin/calling/leads?page&q&callback&from&to — people Avani spoke to on the phone who gave their details or asked for a call back
 export const listCallLeads = asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = 25;
@@ -725,7 +725,7 @@ export const callingReports = asyncHandler(async (req: Request, res: Response) =
   });
   res.status(200).json(
     ApiResponse.ok("Reports", {
-      byAgent: byAgent.map((r) => row(r, r._id ? agentName.get(String(r._id)) || "Deleted agent" : "Organic Mitra (no agent)")),
+      byAgent: byAgent.map((r) => row(r, r._id ? agentName.get(String(r._id)) || "Deleted agent" : "Avani (no agent)")),
       byNumber: byNumber.map((r) => row(r, r._id ? numberName.get(String(r._id)) || "Removed number" : env.PLIVO_NUMBER ? `${env.PLIVO_NUMBER} (server number)` : "Server number")),
       byDirection: byDirection.map((r) => row(r, r._id === "inbound" ? "Incoming" : "Outgoing")),
       byHour: Array.from({ length: 24 }, (_, hour) => {
@@ -870,7 +870,7 @@ export const archiveApiKey = asyncHandler(async (req: Request, res: Response) =>
   res.status(200).json(ApiResponse.ok("Key archived", null));
 });
 
-// POST /api/calling/v1/calls { to, purpose, agentId, numberId } (X-API-Key) — another system asks Organic Mitra to call someone
+// POST /api/calling/v1/calls { to, purpose, agentId, numberId } (X-API-Key) — another system asks Avani to call someone
 export const apiPlaceCall = asyncHandler(async (req: Request, res: Response) => {
   const key = (req as Request & { callingKey?: { name: string } }).callingKey;
   const call = await placeOutboundCall({

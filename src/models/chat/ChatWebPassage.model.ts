@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-/** Organic Mitra's knowledge read from the Bharat Organic Expo website (modules/chat/chat.website.ts): one passage of a page */
+/** Avani's knowledge read from the Bharat Organic Expo website (modules/chat/chat.website.ts): one passage of a page */
 const chatWebPassageSchema = new Schema(
   {
     url: { type: String, default: "" },

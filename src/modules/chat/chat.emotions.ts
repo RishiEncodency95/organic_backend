@@ -1,6 +1,6 @@
 /*
  * Admin → AI Training → Emotions (25 Nov 2026): the team's scripts for feelings — "मैं बहुत परेशान हूँ", a loss,
- * loneliness, "जीने का मन नहीं करता" — pasted from their documents. None of them is in Organic Mitra's rules (which stay
+ * loneliness, "जीने का मन नहीं करता" — pasted from their documents. None of them is in Avani's rules (which stay
  * short and cached, so she answers fast): the one or two closest in meaning to the visitor's words are given to her
  * with that reply only, found with the same embedding as the knowledge search (made once per message, cached), so
  * a reply doesn't wait for them. Her safety rules for self-harm stay in her rules always (chat.prompt).
@@ -198,7 +198,7 @@ const suggestPhrases = async (scripts: { title: string; en: string }[]): Promise
     const found = (JSON.parse(res.choices[0]?.message?.content || "{}") as { situations?: { n?: unknown; phrases?: unknown }[] }).situations || [];
     return scripts.map((_, i) => phrasesOf((found.find((x) => Number(x?.n) === i + 1) || found[i])?.phrases).slice(0, 6));
   } catch (error: any) {
-    logger.warn(`Organic Mitra emotions: the phrases couldn't be written: ${error?.message}`);
+    logger.warn(`Avani emotions: the phrases couldn't be written: ${error?.message}`);
     return scripts.map(() => []);
   }
 };
@@ -290,10 +290,10 @@ export const importEmotions = asyncHandler(async (req: Request, res: Response) =
     await fillPhrases(ids);
     await embedScripts(ids);
   } catch (error: any) {
-    logger.warn(`Organic Mitra emotions: "${group}" saved, but not ready to be found yet: ${error?.message}`);
+    logger.warn(`Avani emotions: "${group}" saved, but not ready to be found yet: ${error?.message}`);
   }
   forgetEmotions();
-  logger.info(`Organic Mitra emotions: "${group}" saved by ${by} (${parsed.scripts.length} scripts)`);
+  logger.info(`Avani emotions: "${group}" saved by ${by} (${parsed.scripts.length} scripts)`);
   res.status(201).json(ApiResponse.ok(`${parsed.scripts.length} scripts saved`, { group, scripts: parsed.scripts.length }));
 });
 
@@ -315,7 +315,7 @@ export const createEmotion = asyncHandler(async (req: Request, res: Response) =>
   const doc = await ChatEmotion.create({ kind: "script", group, ...body, order: count, createdBy: by, updatedBy: by });
   await fillPhrases([String(doc._id)])
     .then(() => embedScripts([String(doc._id)]))
-    .catch((error) => logger.warn(`Organic Mitra emotions: not embedded yet: ${error?.message}`));
+    .catch((error) => logger.warn(`Avani emotions: not embedded yet: ${error?.message}`));
   forgetEmotions();
   res.status(201).json(ApiResponse.ok("Script added", { id: String(doc._id) }));
 });
@@ -340,7 +340,7 @@ export const updateEmotion = asyncHandler(async (req: Request, res: Response) =>
   if (doc.kind === "script")
     await fillPhrases([String(doc._id)])
       .then(() => embedScripts([String(doc._id)]))
-      .catch((error) => logger.warn(`Organic Mitra emotions: not embedded yet: ${error?.message}`));
+      .catch((error) => logger.warn(`Avani emotions: not embedded yet: ${error?.message}`));
   forgetEmotions();
   res.status(200).json(ApiResponse.ok("Saved", { id: String(doc._id) }));
 });

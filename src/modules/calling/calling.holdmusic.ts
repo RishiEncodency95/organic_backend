@@ -17,7 +17,7 @@ import { callingSettings } from "./calling.settings";
 
 /*
  * Music while connecting (admin → Calling Settings): what the caller hears while a transfer connects — in a plain
- * transfer Plivo plays it instead of the senior's ring (or caller tune), through dialMusic; in a 3-way call Organic Mitra's line
+ * transfer Plivo plays it instead of the senior's ring (or caller tune), through dialMusic; in a 3-way call Avani's line
  * plays it until the senior joins (calling.bridge). The team picks one of the tunes kept for it (assets/hold-music: the
  * website's own background music, and five calm tunes made for it, synthesised, no one's recording), uploads its own
  * MP3, or chooses none (the ring, as before).
@@ -197,7 +197,7 @@ export const chainPerson = (call: { transfer?: { chain?: { name?: string; design
 };
 
 /* ── On hold for a senior (busy, or not picking up) ──
-   The caller isn't let go: music, and Organic Mitra — in her own voice — asking them to stay on the line every few seconds,
+   The caller isn't let go: music, and Avani — in her own voice — asking them to stay on the line every few seconds,
    while the senior is rung again, for as long as Calling Settings say (then a call back is noted). On a 3-way call her
    line plays it (calling.bridge); on a plain transfer Plivo does, from these addresses. */
 
@@ -209,12 +209,12 @@ export const HOLD_WAIT_LINES = [
   "आपकी कॉल हमारे लिए महत्वपूर्ण है। कृपया लाइन पर बने रहिए, हमारे अधिकारी जल्द ही आपसे जुड़ेंगे।",
   "हमारे सभी अधिकारी अभी व्यस्त हैं। कृपया प्रतीक्षा करें — जैसे ही कोई अधिकारी उपलब्ध होंगे, आपकी कॉल जोड़ दी जाएगी।",
   "आपके धैर्य के लिए धन्यवाद। आपकी कॉल कतार में है, कृपया लाइन पर बने रहिए।",
-  "अगर आप इंतज़ार नहीं करना चाहते, तो ऑर्गेनिक मित्र कहकर बताइए — मैं आपका कॉल-बैक नोट कर दूँगी। वरना कृपया लाइन पर बने रहिए।",
+  "अगर आप इंतज़ार नहीं करना चाहते, तो अवनी कहकर बताइए — मैं आपका कॉल-बैक नोट कर दूँगी। वरना कृपया लाइन पर बने रहिए।",
   "बस कुछ ही पल और — हमारे अधिकारी जल्द ही आपसे बात करेंगे। कृपया प्रतीक्षा करें।",
   "आपकी प्रतीक्षा के लिए धन्यवाद। जैसे ही कोई अधिकारी फ्री होंगे, आपकी कॉल उनसे जोड़ दी जाएगी।",
 ];
 // On a plain transfer she isn't listening: not the line that asks them to call her by name
-const PLAIN_WAIT_LINES = HOLD_WAIT_LINES.filter((line) => !/ऑर्गेनिक मित्र/.test(line));
+const PLAIN_WAIT_LINES = HOLD_WAIT_LINES.filter((line) => !/अवनी/.test(line));
 
 const holdLineText = (id: string) => {
   if (id === "busy") return HOLD_BUSY_LINE;
@@ -226,7 +226,7 @@ const holdLineText = (id: string) => {
 const holdLineUrl = (id: string, callId = "") => `${publicUrl()}/api/calling/plivo/hold-line/${id}${callId ? `?call=${callId}` : ""}`;
 const holdPartUrl = (seconds: number, version: string) => `${publicUrl()}/api/calling/plivo/hold-part?${new URLSearchParams({ s: String(seconds), v: version })}`;
 
-/** The agent's voice on this call (none: Organic Mitra's own, from Chatbot Settings) */
+/** The agent's voice on this call (none: Avani's own, from Chatbot Settings) */
 const voiceOfCall = async (callId?: string) => {
   if (!callId || !mongoose.isValidObjectId(callId)) return undefined;
   const call = await PhoneCall.findById(callId).select({ agentId: 1, direction: 1 }).lean<any>();

@@ -219,7 +219,7 @@ const monthSpend = async () => {
 
 const META: Record<KeyProvider, { name: string; use: string }> = {
   deepgram: { name: "Deepgram", use: "Hears the caller in voice and phone calls (speech → text)" },
-  sarvam: { name: "Sarvam", use: "Writes the words down in clean Hindi, and speaks in Organic Mitra's Indian voice" },
+  sarvam: { name: "Sarvam", use: "Writes the words down in clean Hindi, and speaks in Avani's Indian voice" },
   elevenlabs: { name: "ElevenLabs", use: "Speaks in Tripti's voice (when chosen in Chatbot Settings)" },
   cartesia: { name: "Cartesia", use: "Speaks in a Sonic voice — Sindhu and other Hindi voices (when switched on)" },
   cartesiaAdmin: { name: "Cartesia admin key", use: "Reads Cartesia's credits used (its usage takes only an Admin key)" },

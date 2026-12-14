@@ -392,7 +392,7 @@ export const indexing = () => building;
 // ─── Approved answers in AI Training → Knowledge ─────────────────────────────
 
 /* Each answer approved in Chatbot Manager → Questions & Answers is also a note in AI Training → Knowledge ("Taught by
-   you"), from the moment it is approved: Organic Mitra finds it by search like the team's other notes, and her answers from
+   you"), from the moment it is approved: Avani finds it by search like the team's other notes, and her answers from
    the approved list (findApprovedAnswer) use it at once too, before the Manager's changes are published. The Manager
    stays where it is written: the note is made again when the answer changes there, and goes when it is no longer
    approved (or is deleted). */
@@ -457,7 +457,7 @@ const approvedNotes = () => {
 let liveFromNotes: { notes: unknown; answers: ApprovedAnswer[] } | null = null;
 
 /**
- * The approved answers Organic Mitra uses now: once the Manager's list has been kept in the knowledge, the ones approved
+ * The approved answers Avani uses now: once the Manager's list has been kept in the knowledge, the ones approved
  * there as they are now (approved, disapproved or removed in the Manager counts at once, as in AI Training →
  * Knowledge; one switched off there is left out); before that, or if the notes can't be read, the published ones.
  */

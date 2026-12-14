@@ -17,18 +17,18 @@ import { getBotNames } from "../chatbot/chatbot.service";
 import { withBotName } from "./chat.prompt";
 
 /*
- * Live chat, as in the Design House admin: someone from the team takes a chat over from Organic Mitra (admin → Chat
- * Conversations), writes to the visitor, and hands it back. Organic Mitra stays quiet while the team has the chat. The
+ * Live chat, as in the Design House admin: someone from the team takes a chat over from Avani (admin → Chat
+ * Conversations), writes to the visitor, and hands it back. Avani stays quiet while the team has the chat. The
  * visitor's chat window asks every few seconds for what the team wrote (GET /api/chat/updates) and plays its chime.
  * Messages are added with $push, so a visitor's message saved at the same moment is never lost.
  */
 
 const AGENT_NOTES = {
   joined: "Bharat Organic Expo team joined the chat",
-  left: "Bharat Organic Expo team left the chat. Organic Mitra will reply from here.",
+  left: "Bharat Organic Expo team left the chat. Avani will reply from here.",
 };
 
-/** The team has taken the chat over: Organic Mitra doesn't reply and no call with Organic Mitra starts */
+/** The team has taken the chat over: Avani doesn't reply and no call with Avani starts */
 export const teamHasChat = (chat?: { agent?: { active?: boolean }; closed?: boolean } | null) => Boolean(chat?.agent?.active && !chat?.closed);
 
 const agentMessage = async (req: Request, fields: Record<string, unknown>) => ({ role: "agent", by: await adminName(req), createdAt: new Date(), ...fields });
@@ -65,7 +65,7 @@ export const getLiveUpdates = asyncHandler(async (req: Request, res: Response) =
   res.status(200).json(ApiResponse.ok("Updates", { agent: teamHasChat(chat), messages, blocked, gone: wasRemoved(sessionId), serverTime: Date.now() }));
 });
 
-// POST /api/admin/chats/:id/takeover: Organic Mitra stops replying and the team chats with the visitor
+// POST /api/admin/chats/:id/takeover: Avani stops replying and the team chats with the visitor
 export const takeoverChat = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
   const chat = await openChat(id);
@@ -82,7 +82,7 @@ export const takeoverChat = asyncHandler(async (req: Request, res: Response) => 
   res.status(200).json(ApiResponse.ok("You are now chatting with the visitor", await chatDetail(id)));
 });
 
-// POST /api/admin/chats/:id/release: Organic Mitra answers the visitor again
+// POST /api/admin/chats/:id/release: Avani answers the visitor again
 export const releaseChat = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
   if (!isValidObjectId(id)) throw ApiError.badRequest("Invalid chat id");
@@ -94,7 +94,7 @@ export const releaseChat = asyncHandler(async (req: Request, res: Response) => {
       { $set: { "agent.active": false }, $push: { messages: await agentMessage(req, { event: "left", content: withBotName(AGENT_NOTES.left, await getBotNames()) }) } }
     );
   }
-  res.status(200).json(ApiResponse.ok("Organic Mitra is replying again", await chatDetail(id)));
+  res.status(200).json(ApiResponse.ok("Avani is replying again", await chatDetail(id)));
 });
 
 // POST /api/admin/chats/:id/reply { text }: a message from the team to the visitor
@@ -103,7 +103,7 @@ export const replyToChat = asyncHandler(async (req: Request, res: Response) => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim().slice(0, 2000) : "";
   if (!text) throw ApiError.badRequest("Type a message");
   const chat = await openChat(id);
-  if (!chat.agent?.active) throw ApiError.badRequest("Take over the chat first, so Organic Mitra stops replying");
+  if (!chat.agent?.active) throw ApiError.badRequest("Take over the chat first, so Avani stops replying");
   await Chat.updateOne({ _id: chat._id }, { $push: { messages: await agentMessage(req, { content: text }) } });
   res.status(200).json(ApiResponse.ok("Sent", await chatDetail(id)));
 });
@@ -177,7 +177,7 @@ export const attachToChat = asyncHandler(async (req: Request, res: Response) => 
   const file = req.file;
   if (!file) throw ApiError.badRequest("Choose a file to send");
   const chat = await openChat(id);
-  if (!chat.agent?.active) throw ApiError.badRequest("Take over the chat first, so Organic Mitra stops replying");
+  if (!chat.agent?.active) throw ApiError.badRequest("Take over the chat first, so Avani stops replying");
   const href = await saveAttachment(file, req);
   const label = path.basename(file.originalname).slice(0, 120) || `file${ATTACHMENT_TYPES[file.mimetype]}`;
   const text = typeof req.body?.text === "string" ? req.body.text.trim().slice(0, 2000) : "";

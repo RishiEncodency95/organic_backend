@@ -33,7 +33,7 @@ router.get("/calling/plivo/hold-line/:id", music.serveHoldLine);
 router.get("/calling/plivo/hold-part", music.serveHoldPart);
 router.post("/calling/plivo/dial-music", music.dialMusicXml);
 
-// ---- Public API: another system asks Organic Mitra to call someone (X-API-Key from AI Calling → API Keys) ----
+// ---- Public API: another system asks Avani to call someone (X-API-Key from AI Calling → API Keys) ----
 router.post("/calling/v1/calls", apiKeyAuth, c.apiPlaceCall);
 
 // ---- Admin: AI Calling ----
@@ -55,7 +55,7 @@ router.get("/admin/calling/status", ...canView, c.callingStatus);
 router.get("/admin/calling/overview", ...canView, c.callingOverview);
 router.get("/admin/calling/reports", ...canView, c.callingReports);
 router.get("/admin/calling/leads", ...canView, c.listCallLeads);
-// Callers: everyone Organic Mitra has talked with on the phone; forget one (she asks their name again) or delete their data
+// Callers: everyone Avani has talked with on the phone; forget one (she asks their name again) or delete their data
 router.get("/admin/calling/callers", ...canView, callers.listCallers);
 router.post("/admin/calling/callers/delete", ...canManage, callers.deleteCallers);
 router.get("/admin/calling/callers/:customer", ...canView, callers.getCaller);
@@ -111,7 +111,7 @@ router.get("/admin/calling/knowledge", ...canView, c.listKnowledge);
 router.post("/admin/calling/knowledge", ...canCall, oneFile, c.uploadKnowledge);
 router.delete("/admin/calling/knowledge/:id", ...canCall, c.deleteKnowledge);
 
-// Bulk calling: lists of numbers Organic Mitra calls one by one
+// Bulk calling: lists of numbers Avani calls one by one
 // …all of it in one place: progress, calls, cost, outcomes, time left; and every bulk call with its recording
 router.get("/admin/calling/bulk", ...canView, bulk.bulkOverview);
 router.get("/admin/calling/bulk/calls", ...canView, bulk.bulkCalls);

@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 /**
- * AI Calling — a voice agent (admin → AI Calling → Voice Agents). Every agent is built on Organic Mitra: her persona, the
+ * AI Calling — a voice agent (admin → AI Calling → Voice Agents). Every agent is built on Avani: her persona, the
  * chatbot's rules and tools, and (unless switched off) the AI Training knowledge; an agent adds its own greeting, its
  * instructions (what this agent is for, its script), its knowledge files and its voice.
  */
@@ -10,13 +10,13 @@ const voiceAgentSchema = new Schema(
     name: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
     direction: { type: String, enum: ["inbound", "outbound", "both"], default: "both" },
-    // Her first line on an incoming call / an outgoing call ("{name}" is the caller's name when known). Empty: Organic Mitra's own.
+    // Her first line on an incoming call / an outgoing call ("{name}" is the caller's name when known). Empty: Avani's own.
     greeting: { type: String, trim: true },
     // An incoming call from someone whose name she already knows (a repeat caller); empty: `greeting`
     greetingAgain: { type: String, trim: true },
     // "{purpose}" in it is why she is calling (the call's purpose)
     outboundGreeting: { type: String, trim: true },
-    // What this agent does, in plain words (the prompt): added to Organic Mitra's rules for its calls
+    // What this agent does, in plain words (the prompt): added to Avani's rules for its calls
     instructions: { type: String, default: "" },
     useAiTraining: { type: Boolean, default: true },
     documentIds: [{ type: Schema.Types.ObjectId, ref: "OrganicCallKnowledge" }],
@@ -75,7 +75,7 @@ const callingApiKeySchema = new Schema(
 
 export const CallingApiKey = mongoose.model("OrganicCallingApiKey", callingApiKeySchema);
 
-/** Bulk calling: Organic Mitra calls a list of people (admin → AI Calling → Bulk Calling) */
+/** Bulk calling: Avani calls a list of people (admin → AI Calling → Bulk Calling) */
 const callCampaignSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },

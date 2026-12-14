@@ -1,7 +1,7 @@
 /*
  * AI Calling → Bulk Calling, the whole of it in one place (5 Dec 2026): how far the lists have got (called, still to
  * call, how long a call takes, what it has cost, how long the rest will take), what each call came to (interested, a call
- * back, not interested…) and every bulk call with its recording — and how many calls can go out at once without Organic Mitra
+ * back, not interested…) and every bulk call with its recording — and how many calls can go out at once without Avani
  * slowing down (her voice service takes only so many sentences at a time).
  */
 import { Request, Response } from "express";
@@ -100,7 +100,7 @@ export const bulkOverview = asyncHandler(async (req: Request, res: Response) => 
       .lean<any[]>(),
     usdToInr(),
   ]);
-  // Organic Mitra's AI on these calls (OpenAI, Deepgram, the voice), kept per conversation
+  // Avani's AI on these calls (OpenAI, Deepgram, the voice), kept per conversation
   const sessions = [...new Set(calls.map((c) => c.sessionId).filter(Boolean).map(String))];
   const aiBySession = new Map<string, number>(
     sessions.length
@@ -180,7 +180,7 @@ export const bulkOverview = asyncHandler(async (req: Request, res: Response) => 
 });
 
 // GET /api/admin/calling/bulk/calls?campaignId=&outcome=&recorded=1&page= — every bulk call: who, which list, how long,
-// what it cost, what it came to, Organic Mitra's summary, and its recording
+// what it cost, what it came to, Avani's summary, and its recording
 export const bulkCalls = asyncHandler(async (req: Request, res: Response) => {
   const campaignId = idOf(req.query.campaignId);
   const outcome = String(req.query.outcome || "");

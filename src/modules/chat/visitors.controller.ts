@@ -199,7 +199,7 @@ export const listVisitors = asyncHandler(async (req: Request, res: Response) => 
         ).map((r: { _id: string; first: Date }) => [r._id, r.first])
       )
     : null;
-  // A name saved in the chat (the customer told Organic Mitra): "named"; else only their IP is known
+  // A name saved in the chat (the customer told Avani): "named"; else only their IP is known
   const named = rows.filter((r) => Boolean(r.name)).length;
   const counts = {
     all: rows.length,
@@ -294,7 +294,7 @@ const ipBlockShown = (block: any) => {
   return shown ? { ...shown, wholeIp: teamBlock(block) || !block.sessions?.length } : null;
 };
 
-// POST /api/admin/chats/visitors/:key/block { reason?, hours?, scope? } — Organic Mitra stops answering this visitor (their
+// POST /api/admin/chats/visitors/:key/block { reason?, hours?, scope? } — Avani stops answering this visitor (their
 // browser: others on the same Wi-Fi chat on), or with scope "ip" (or an IP as the key) everyone on their IP
 export const blockVisitor = asyncHandler(async (req: Request, res: Response) => {
   const key = keyParam(req);
@@ -334,7 +334,7 @@ export const blockVisitor = asyncHandler(async (req: Request, res: Response) => 
   res.status(200).json(ApiResponse.ok(timed ? `Blocked ${ip} for ${Math.round(hours)} hours` : `Blocked ${ip}`, null));
 });
 
-// POST /api/admin/chats/visitors/:key/unblock { scope? } — Organic Mitra answers this visitor again; with scope "ip" (or an IP
+// POST /api/admin/chats/visitors/:key/unblock { scope? } — Avani answers this visitor again; with scope "ip" (or an IP
 // as the key) the whole IP's block is lifted (warnings reset)
 export const unblockVisitor = asyncHandler(async (req: Request, res: Response) => {
   const key = keyParam(req);
@@ -356,7 +356,7 @@ export const unblockVisitor = asyncHandler(async (req: Request, res: Response) =
   }
   const ip = isIp(key) ? key : String((await Chat.findOne(chatsOf(key)).sort({ updatedAt: -1 }).select("visitor.ip").lean<any>())?.visitor?.ip || "");
   await ChatBlock.deleteOne({ ip });
-  // (the chats that were blocked: Organic Mitra reminds them politely, once, when they write again — chat.controller)
+  // (the chats that were blocked: Avani reminds them politely, once, when they write again — chat.controller)
   await Chat.updateMany({ "visitor.ip": ip, blocked: true }, { $set: { unblockedAt: new Date() } }, { timestamps: false });
   await Chat.updateMany({ "visitor.ip": ip }, { $set: { blocked: false } });
   res.status(200).json(ApiResponse.ok(`Unblocked ${ip}`, null));

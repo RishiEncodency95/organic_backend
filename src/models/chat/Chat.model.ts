@@ -5,7 +5,7 @@ export const INBOX_STATUSES = ["New", "In Progress", "Follow-up", "Assigned", "W
 export const INBOX_PRIORITIES = ["High", "Medium", "Low"] as const;
 export const INBOX_CATEGORIES = ["lead", "enquiry", "support", "feedback", "complaint"] as const;
 
-// One document per website chat session (Organic Mitra, the website chatbot).
+// One document per website chat session (Avani, the website chatbot).
 const chatMessageSchema = new Schema(
   {
     // "agent": written by someone from the team after taking the chat over (admin → Chat Conversations)
@@ -41,8 +41,8 @@ const chatSchema = new Schema(
       email: { type: String, trim: true, lowercase: true, index: true },
       phone: { type: String, trim: true, index: true },
     },
-    // Case notes kept by the system after the conversation changes (Organic Mitra's script, "what is saved after every
-    // conversation"): used by Organic Mitra so the visitor never repeats themselves, and shown to the team
+    // Case notes kept by the system after the conversation changes (Avani's script, "what is saved after every
+    // conversation"): used by Avani so the visitor never repeats themselves, and shown to the team
     memory: {
       need: { type: String, trim: true },
       urgency: { type: String, trim: true },
@@ -74,7 +74,7 @@ const chatSchema = new Schema(
       default: [],
     },
     whatsappSentAt: { type: Date },
-    // The callback Organic Mitra is arranging (chat.callback.ts): the number is confirmed with a WhatsApp OTP (without it, no
+    // The callback Avani is arranging (chat.callback.ts): the number is confirmed with a WhatsApp OTP (without it, no
     // callback: 26 Nov 2026), then she asks when to call and in which language; once complete, the visitor and the admin get it on
     // WhatsApp with what the call is about and a summary of the conversation (admin → Chatbot Leads)
     // "Call me now" asked for by typing (chat.phonecall callNowTurn): confirming their saved number, asking for one, or
@@ -130,7 +130,7 @@ const chatSchema = new Schema(
       whatsappVisitor: { type: Boolean },
       whatsappAdmin: { type: Boolean },
     },
-    /* The Sewa packages' details on WhatsApp (chat.packages.ts, 2 Dec 2026): Organic Mitra offered them ("offered"), asked for a
+    /* The Sewa packages' details on WhatsApp (chat.packages.ts, 2 Dec 2026): Avani offered them ("offered"), asked for a
        number ("number"), is waiting for the WhatsApp OTP that confirms it ("otp"), or sent them ("sent") */
     packageDetails: {
       status: { type: String, enum: ["offered", "number", "detail_number", "otp", "sent"] },
@@ -193,18 +193,18 @@ const chatSchema = new Schema(
     clearedAt: { type: Date },
     clearedBy: { type: String, trim: true },
     blocked: { type: Boolean, default: false },
-    // The team lifted this chat's block (Chat Visitors / Off-topic Alerts → unblock), and when Organic Mitra, back in the chat,
+    // The team lifted this chat's block (Chat Visitors / Off-topic Alerts → unblock), and when Avani, back in the chat,
     // reminded them politely why it had been closed (once after each block: chat.controller, 26 Nov 2026)
     unblockedAt: { type: Date },
     blockReminderAt: { type: Date },
-    // Live chat: someone from the team took the chat over, so Organic Mitra doesn't reply (admin → Chat Conversations)
+    // Live chat: someone from the team took the chat over, so Avani doesn't reply (admin → Chat Conversations)
     agent: {
       active: { type: Boolean, default: false },
       by: { type: String, trim: true },
       since: { type: Date },
     },
     // "manual": an enquiry the team added in Inbox & Leads (phone call, walk-in…), not a website chat
-    // "phone": a phone call with Organic Mitra (AI Calling); the call itself is in OrganicPhoneCall
+    // "phone": a phone call with Avani (AI Calling); the call itself is in OrganicPhoneCall
     source: { type: String, enum: ["chat", "manual", "phone"], default: "chat", index: true },
     manual: {
       channel: { type: String, trim: true },

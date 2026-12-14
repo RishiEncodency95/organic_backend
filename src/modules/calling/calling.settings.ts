@@ -33,7 +33,7 @@ export type CallingSettingsView = {
      iPhone that declines hands the call to Live Voicemail, which "answered" it — the caller heard "leave a message") */
   teamPressToJoin: boolean;
   /* The senior busy or not picking up: the caller stays on hold (music) up to holdMinutes while the senior is rung
-     again, and Organic Mitra asks them to wait every holdWaitSeconds; then a call back is noted. 0 minutes: noted at once */
+     again, and Avani asks them to wait every holdWaitSeconds; then a call back is noted. 0 minutes: noted at once */
   holdMinutes: number;
   holdWaitSeconds: number;
   /* "Call me now" in the website chat (chat.phonecall): offered at all, the gap between two calls from one chat, and

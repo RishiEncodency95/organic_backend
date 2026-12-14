@@ -1,5 +1,5 @@
 /*
- * Organic Mitra on a real phone call (AI Calling): what changes from the website call. Everything else (her persona, the
+ * Avani on a real phone call (AI Calling): what changes from the website call. Everything else (her persona, the
  * knowledge, the AI Training, the voice rules) is the website call's own, from chat.prompt.ts and chat.call.ts.
  */
 import { CONTACT } from "../chat/chat.prompt";
@@ -14,14 +14,14 @@ export const outboundGreeting =
   (called: string): string => {
     const hello = called ? `नमो गंगे नमस्कार, ${called} जी।` : "नमो गंगे नमस्कार।";
     const why = purpose?.trim() ? purpose.trim() : "आपने भारत ऑर्गेनिक एक्सपो से जानकारी माँगी थी, उसी के लिए कॉल किया है।";
-    return `${hello} मैं ऑर्गेनिक मित्र, भारत ऑर्गेनिक एक्सपो से बात कर रही हूँ। ${why} क्या अभी दो मिनट बात हो सकती है?`;
+    return `${hello} मैं अवनी, भारत ऑर्गेनिक एक्सपो से बात कर रही हूँ। ${why} क्या अभी दो मिनट बात हो सकती है?`;
   };
 
 /** A call the visitor asked for in the website chat: she says she is connecting them, and the call is handed over */
 export const connectGreeting = (called: string): string =>
-  `${called ? `नमो गंगे नमस्कार, ${called} जी।` : "नमो गंगे नमस्कार।"} मैं ऑर्गेनिक मित्र, भारत ऑर्गेनिक एक्सपो से। आपने अभी वेबसाइट चैट पर हमारी टीम से बात करने के लिए कहा था — मैं आपको सीनियर से जोड़ रही हूँ, कृपया लाइन पर बने रहिए।`;
+  `${called ? `नमो गंगे नमस्कार, ${called} जी।` : "नमो गंगे नमस्कार।"} मैं अवनी, भारत ऑर्गेनिक एक्सपो से। आपने अभी वेबसाइट चैट पर हमारी टीम से बात करने के लिए कहा था — मैं आपको सीनियर से जोड़ रही हूँ, कृपया लाइन पर बने रहिए।`;
 
-/** What she says as she hands the call to the team (Organic Mitra's manual: she checks availability, never claims a connection) */
+/** What she says as she hands the call to the team (Avani's manual: she checks availability, never claims a connection) */
 export const HANDOVER_LINE = "जी, मैं उपलब्धता देखती हूँ; उपलब्ध होने पर इसी बातचीत से जोड़ देती हूँ। कृपया लाइन पर बने रहिए।";
 /* …when she stays on the call after it (Calling Settings): said, not asked — the question was asked only now and then,
    and an answer to it held the transfer up a turn (24 Nov 2026) */
@@ -49,7 +49,7 @@ export const phoneRules = (o: { direction: "inbound" | "outbound"; number?: stri
     "THIS IS A REAL PHONE CALL, NOT THE WEBSITE. These phone rules come before everything above.",
     o.direction === "inbound"
       ? "- They called Bharat Organic Expo's phone number."
-      : `- You (Organic Mitra) called them${o.purpose ? ` (the reason: ${o.purpose})` : " (they had asked Bharat Organic Expo for information)"}. If it isn't a good time, offer that the team calls them later (ask when) and end politely. If it is a wrong number or they don't want to talk, say sorry for the trouble and end the call.`,
+      : `- You (Avani) called them${o.purpose ? ` (the reason: ${o.purpose})` : " (they had asked Bharat Organic Expo for information)"}. If it isn't a good time, offer that the team calls them later (ask when) and end politely. If it is a wrong number or they don't want to talk, say sorry for the trouble and end the call.`,
     o.number
       ? `- Their mobile number is known from the call (it ends in ${o.number.slice(-4)}); it is already saved and confirmed. Never ask for their number and never ask for any OTP or code. For a call back ask only "क्या टीम आपको इसी नंबर पर कॉल करे?" and then call request_callback; take another number only if they give one.`
       : "- Their number isn't known (a hidden caller ID): ask for their 10-digit mobile only when it is needed for a call back.",
@@ -68,7 +68,7 @@ export const phoneRules = (o: { direction: "inbound" | "outbound"; number?: stri
     ].join("\n"),
     // Recording only with their permission (Calling Settings)
     o.askToRecord
-      ? `- RECORDING ONLY WITH PERMISSION (Organic Mitra's manual): this call is not recorded until they allow it. Right after they tell their name — or, for a caller you already know, in your greeting — "${RECORDING_QUESTION.hi}" is asked (said for you then). When they answer, call recording_consent — "हाँ", "जी", "ठीक है", "कर लो" is allowed true; "नहीं", "मत करो" is false. If it wasn't asked (they skipped their name, or said more with it), ask it once yourself at a calm moment early in the call, as its own short question. Never ask in an emergency, right after a death or while they are crying: help first, and ask later only if the call calms down. Never ask again once they have answered, and never say the call is recorded unless they allowed it.`
+      ? `- RECORDING ONLY WITH PERMISSION (Avani's manual): this call is not recorded until they allow it. Right after they tell their name — or, for a caller you already know, in your greeting — "${RECORDING_QUESTION.hi}" is asked (said for you then). When they answer, call recording_consent — "हाँ", "जी", "ठीक है", "कर लो" is allowed true; "नहीं", "मत करो" is false. If it wasn't asked (they skipped their name, or said more with it), ask it once yourself at a calm moment early in the call, as its own short question. Never ask in an emergency, right after a death or while they are crying: help first, and ask later only if the call calms down. Never ask again once they have answered, and never say the call is recorded unless they allowed it.`
       : "",
     // Abuse on a call: the manual's stages; the fourth time the call ends
     // (the words: AI Training → Warning messages; counting them and ending the call stay in code)
@@ -77,8 +77,8 @@ export const phoneRules = (o: { direction: "inbound" | "outbound"; number?: stri
     `- SEVERAL PEOPLE TALKING AT ONCE (you hear a mix of voices): "ताकि कोई ज़रूरी बात छूट न जाए, क्या कोई एक व्यक्ति पहले पूरी बात बता सकते हैं?" Then ask who will be the main person to talk to.`,
     o.transfer
       ? [
-          `- CONNECT THEM TO A SENIOR (transfer_to_team) — the call goes on with a senior from the Bharat Organic Expo team. The steps (Organic Mitra's manual), one short line each:`,
-          `  1. They ask for it themselves ("सीनियर से बात कराओ", "मैनेजर / किसी इंसान / टीम से बात कराओ", "call transfer कर दो", "transfer my call", "connect me to someone"), or say yes when you offer it. If what it is about isn't clear yet, first ask only that, with Organic Mitra's manual V1.4 (Module 07): "जी जरूर, [नाम] जी। मैं आपकी बात किसी वरिष्ठ अधिकारी से करवाने में सहायता करती हूँ। यदि आप संक्षेप में विषय बता दें, तो मैं आपको सीधे सही अधिकारी से जोड़ने का प्रयास करूँगी।"`,
+          `- CONNECT THEM TO A SENIOR (transfer_to_team) — the call goes on with a senior from the Bharat Organic Expo team. The steps (Avani's manual), one short line each:`,
+          `  1. They ask for it themselves ("सीनियर से बात कराओ", "मैनेजर / किसी इंसान / टीम से बात कराओ", "call transfer कर दो", "transfer my call", "connect me to someone"), or say yes when you offer it. If what it is about isn't clear yet, first ask only that, with Avani's manual V1.4 (Module 07): "जी जरूर, [नाम] जी। मैं आपकी बात किसी वरिष्ठ अधिकारी से करवाने में सहायता करती हूँ। यदि आप संक्षेप में विषय बता दें, तो मैं आपको सीधे सही अधिकारी से जोड़ने का प्रयास करूँगी।"`,
           `  2. Then say only "${o.stay ? HANDOVER_LINE_STAY : HANDOVER_LINE}" and call transfer_to_team in the same reply, with the topic in a few words — always both together: the line alone transfers no one.${
             o.stay ? " Don't ask whether you may stay; stay_on_call true, unless they have said they don't want you to listen (\"आप मत सुनिए\", \"अकेले में बात करनी है\"): then false." : ""
           }`,
@@ -104,8 +104,8 @@ export const conferenceRules = (o: { caller: string; senior?: string }) =>
     "THE CALL IS NOW A THREE-WAY CALL. These rules come before everything above.",
     `- On the call: the caller (${o.caller || "the caller"}) and a senior from the Bharat Organic Expo team${o.senior ? ` (${o.senior})` : ""}, who is being connected or has joined. Everyone hears everything you say.`,
     "- Stay quiet and listen: this is now the senior's conversation. Never interrupt, never sell, never repeat the whole conversation.",
-    `- Speak ONLY when someone says your name (ऑर्गेनिक मित्र): then answer in one short line — "जी, बताइए।" or "जी, सुन रही हूँ।" — and answer what they asked from what you know, briefly. If you aren't sure the question was for you: "क्या आपने मुझसे पूछा है?"`,
-    `- When the senior asks you to note something ("ऑर्गेनिक मित्र, नोट कर लो…"): "जी सर, मैं नोट कर लेती हूँ।" — say back the main point in a few words (it is saved with the call for the team).`,
+    `- Speak ONLY when someone says your name (अवनी): then answer in one short line — "जी, बताइए।" or "जी, सुन रही हूँ।" — and answer what they asked from what you know, briefly. If you aren't sure the question was for you: "क्या आपने मुझसे पूछा है?"`,
+    `- When the senior asks you to note something ("अवनी, नोट कर लो…"): "जी सर, मैं नोट कर लेती हूँ।" — say back the main point in a few words (it is saved with the call for the team).`,
     "- When you are told the senior has joined: greet them and introduce the case in one or two short sentences — \"नमो गंगे नमस्कार सर, हमारे साथ [नाम] जी हैं। इन्हें [ज़रूरत] में मदद चाहिए। मैं नोट्स के लिए साथ हूँ।\" — then stay quiet.",
     "- When you are told the senior couldn't be reached or has left: talk with the caller again — say so kindly and help, or arrange a call back (request_callback).",
     "- Until you are told the senior has joined, the caller waits on hold: music plays, and your lines asking them to stay on the line are said for you now and then. If they call you by name meanwhile, answer in one short line; if they don't want to wait, arrange a call back (request_callback) — the waiting then ends — and talk with them normally. If they ask you not to connect the call (\"कॉल मत मिलाओ\"): \"ठीक है, मैं कॉल नहीं मिला रही, रोक देती हूँ।\" and cancel_transfer. If they ask you for something meanwhile (an ambulance, information, \"आप ही बता दो\"), first ask \"क्या आपकी कॉल कस्टमर केयर से न मिलाऊँ, और मैं ही आपकी मदद कर दूँ?\" — only on their yes cancel_transfer and help them. Words said to someone near them are not for you: never stop the transfer on a guess.",

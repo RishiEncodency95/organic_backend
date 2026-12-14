@@ -6,10 +6,10 @@ import type { CaseMemory } from "./chat.prompt";
 import { fromCompletion, recordUsage } from "./chat.usage";
 
 /*
- * The case notes Organic Mitra's script asks to keep after every conversation ("Har conversation ke baad kya save hoga"):
+ * The case notes Avani's script asks to keep after every conversation ("Har conversation ke baad kya save hoga"):
  * the need and urgency, location, preferences, a short factual summary, what was concluded, what is still pending and
  * the next step. They are rewritten by the model from the conversation after it changes, saved on the chat (chat.memory),
- * given back to Organic Mitra with every reply so the visitor never has to repeat themselves, and shown to the team in the
+ * given back to Avani with every reply so the visitor never has to repeat themselves, and shown to the team in the
  * admin (Chat Conversations). Statements are kept apart from confirmed results: a callback request is not a booking.
  */
 
@@ -44,7 +44,7 @@ export const updateMemory = async (sessionId: string): Promise<void> => {
     const chat = await Chat.findOne({ sessionId }).select({ memory: 1, lead: 1, requests: 1, callback: 1, messages: { $slice: -MESSAGES_READ } }).lean<any>();
     const lines = (chat?.messages || [])
       .filter((m: { role: string; content?: string; event?: string }) => m.content && !m.event && ["user", "assistant", "agent"].includes(m.role))
-      .map((m: { role: string; content: string }) => `${m.role === "user" ? "Visitor" : m.role === "agent" ? "Team" : "Organic Mitra"}: ${m.content.slice(0, 700)}`);
+      .map((m: { role: string; content: string }) => `${m.role === "user" ? "Visitor" : m.role === "agent" ? "Team" : "Avani"}: ${m.content.slice(0, 700)}`);
     if (!lines.length) return;
     const facts = [
       chat?.lead?.phone ? "The visitor's mobile number is saved on their enquiry." : "",
@@ -75,11 +75,11 @@ export const updateMemory = async (sessionId: string): Promise<void> => {
     memory.updatedAt = new Date();
     await Chat.updateOne({ sessionId }, { $set: { memory } });
   } catch (error: any) {
-    logger.warn(`Organic Mitra: could not update the case notes of chat ${sessionId}: ${error?.message}`);
+    logger.warn(`Avani: could not update the case notes of chat ${sessionId}: ${error?.message}`);
   }
 };
 
-/** The saved notes, as Organic Mitra reads them (undefined when there are none) */
+/** The saved notes, as Avani reads them (undefined when there are none) */
 export const memoryOf = (chat: { memory?: CaseMemory & { updatedAt?: Date } } | null | undefined): CaseMemory | undefined => {
   const m = chat?.memory;
   if (!m || !FIELDS.some((f) => m[f])) return undefined;

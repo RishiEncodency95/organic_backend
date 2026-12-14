@@ -50,7 +50,7 @@ export type SiteSettings = {
   callback?: { otp?: boolean; idleMinutes?: number };
   /** general questions (outside Bharat Organic Expo and its religious subjects) she answers in one chat */
   chat?: { generalLimit?: number };
-  /** Organic Mitra's Module 31: the chatbot's monthly AI and voice budget (₹; 0 = no limit), the protected reserve inside it
+  /** Avani's Module 31: the chatbot's monthly AI and voice budget (₹; 0 = no limit), the protected reserve inside it
       for genuine needs and emergencies (₹), and who is emailed as it is used up */
   budget?: { monthlyInr?: number; reserveInr?: number; alertEmails?: string[] };
   /** Module 31: what one visitor gets in a day in the typed chat — ordinary replies (not about our services) and general
@@ -219,7 +219,7 @@ export const generalLimit = () => {
   return n === undefined ? DEFAULT_GENERAL_LIMIT : Math.round(n);
 };
 
-// ─── Budget and fair use (Organic Mitra's Module 31) ────────────────────────────────
+// ─── Budget and fair use (Avani's Module 31) ────────────────────────────────
 
 /** Module 31's proposed pilot figures (24 Nov 2026): ₹30,000 a month, ₹6,000 of it kept for genuine needs and emergencies;
     a visitor's day in the typed chat: 25 ordinary replies, 10 general questions. The team changes them in the admin. */

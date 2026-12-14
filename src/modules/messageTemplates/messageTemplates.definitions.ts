@@ -199,14 +199,14 @@ ${TEAM_FOOTER}`;
 const VISITOR_LANG_VARS = [
   v("first_name", "First name", "Vijay"),
   v("thanks_line", "Thank-you line (visitor's language)", "Bharat Organic Expo से जुड़ने के लिए धन्यवाद।"),
-  v("footer", "Automated-message note (visitor's language)", "यह Organic Mitra की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*"),
+  v("footer", "Automated-message note (visitor's language)", "यह Avani की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*"),
 ];
 
 const CHAT_OPUS_VARS = [
   ...VISITOR_LANG_VARS,
   ...SIGNOFF_VARS,
   v("enquiry_text", "What happens with the enquiry (visitor's language)", "आपकी पूछताछ हमें मिल गई है। हमारी एक्सपो टीम जल्द ही आपको +91 98765 43210 पर कॉल करेगी।"),
-  v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
+  v("bot_name", "The chatbot's name (Chatbot Settings)", "Avani"),
   v("recipient", "The team member greeted (their name, else Team)", "Vijay Ji"),
   v("received_at", "When the enquiry came", "1 December 2026 at 10:21 AM IST"),
   v("crm_link", "Link to the chat in the admin", "https://admin.bharatorganicexpo.com/chatbot/conversations?id=6720f1c2a9b8"),
@@ -243,9 +243,9 @@ const chatAdmin: WhatsAppTemplateDef = {
   opusVariables: CHAT_OPUS_VARS,
 };
 
-// ─── WhatsApp: a callback arranged by Organic Mitra (chat.callback.ts) ───────────────
+// ─── WhatsApp: a callback arranged by Avani (chat.callback.ts) ───────────────
 //
-// Sent once Organic Mitra has the callback's details: the number (confirmed with the WhatsApp OTP, or not), when to call and in which
+// Sent once Avani has the callback's details: the number (confirmed with the WhatsApp OTP, or not), when to call and in which
 // language. No AiSensy campaign is set by default, so they go as text through Opus.
 
 const CALLBACK_VARS = [
@@ -259,7 +259,7 @@ const CALLBACK_VARS = [
   v("page_url", "Page they were on", "https://bharatorganicexpo.com/registration/book-a-stand"),
   v("requested_at", "When they asked for the call", "Sat, 14 Nov, 9:15 pm"),
   v("crm_link", "Link to the chat in the admin", "https://admin.bharatorganicexpo.com/chatbot/conversations?id=6720f1c2a9b8"),
-  v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
+  v("bot_name", "The chatbot's name (Chatbot Settings)", "Avani"),
 ];
 
 // *text* is bold on WhatsApp, _text_ italic
@@ -455,7 +455,7 @@ const chatCallbackVisitor: WhatsAppTemplateDef = {
   name: "Chatbot callback – to visitor",
   group: "Chatbot",
   channel: "whatsapp",
-  trigger: "Sent to the visitor once Organic Mitra has noted their callback (number, time and language); an urgent one gets the urgent callback message instead",
+  trigger: "Sent to the visitor once Avani has noted their callback (number, time and language); an urgent one gets the urgent callback message instead",
   live: true,
   variables: CALLBACK_VARS,
   campaignEnv: "AISENSY_CAMPAIGN_CALLBACK_USER",
@@ -470,7 +470,7 @@ const chatCallbackAdmin: WhatsAppTemplateDef = {
   name: "Chatbot callback – admin alert",
   group: "Chatbot",
   channel: "whatsapp",
-  trigger: "Sent to the admin's WhatsApp number once Organic Mitra has noted a callback, with what to call about and a summary of the chat",
+  trigger: "Sent to the admin's WhatsApp number once Avani has noted a callback, with what to call about and a summary of the chat",
   live: true,
   variables: CALLBACK_VARS,
   campaignEnv: "AISENSY_CAMPAIGN_CALLBACK_ADMIN",
@@ -483,7 +483,7 @@ const chatCallbackAdmin: WhatsAppTemplateDef = {
 
 // ─── WhatsApp: the Sewa packages' details, to a visitor who asked for them (chat.packages.ts) ──────────
 //
-// Sent when the visitor says yes to Organic Mitra's offer to send the packages' details on WhatsApp — in the typed chat, the
+// Sent when the visitor says yes to Avani's offer to send the packages' details on WhatsApp — in the typed chat, the
 // website's voice call or a phone call — to a number confirmed with the WhatsApp OTP (a phone call's own number needs
 // none). The team's design (2 Dec 2026); the third package as the website names it (Moksha Sankalp Sewa). Headings in
 // English; the text in the visitor's language — Hindi (Devanagari) or English (whatsappLayout.visitorText).
@@ -494,7 +494,7 @@ const PACKAGE_VARS = [v("intro", "Opening line (where the talk was; visitor's la
 
 const PACKAGE_OPUS_VARS = [
   v("greeting", "Greeting (with their first name when known)", "Namo Gange Namaskar, Vijay Ji"),
-  v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
+  v("bot_name", "The chatbot's name (Chatbot Settings)", "Avani"),
   v("samman_points", "Samman Sewa's points (visitor's language)", "• Essential arrangements on the day of the cremation\n• Coordination with the Sewa team"),
   v(
     "shraddha_points",
@@ -512,7 +512,7 @@ const PACKAGE_OPUS_VARS = [
     "• Samman Sewa — ₹29,999\n• Shraddha Sewa — ₹69,999\n• Moksha Sankalp Sewa — ₹1,49,999\nThese are reference rates. The total for your city and chosen services comes in the team's written quotation: tap “Message us on WhatsApp” below and tell us the package name and your city."
   ),
   v("urgent_line", "If it is needed right away (visitor's language)", "To talk right away, *call our helpline +91 96549 00525.*"),
-  v("footer", "Automated-message note (visitor's language)", "This is an automated update from Organic Mitra. *Please do not reply to this message directly.*"),
+  v("footer", "Automated-message note (visitor's language)", "This is an automated update from Avani. *Please do not reply to this message directly.*"),
   ...SIGNOFF_VARS,
 ];
 
@@ -571,7 +571,7 @@ const chatPackageDetails: WhatsAppTemplateDef = {
   group: "Chatbot",
   channel: "whatsapp",
   trigger:
-    "Sent to the visitor when they say yes to Organic Mitra's offer to send the Sewa packages' details on WhatsApp (typed chat, website call or phone call), once their number is confirmed",
+    "Sent to the visitor when they say yes to Avani's offer to send the Sewa packages' details on WhatsApp (typed chat, website call or phone call), once their number is confirmed",
   live: true,
   variables: PACKAGE_VARS,
   campaignEnv: "AISENSY_CAMPAIGN_PACKAGE_DETAILS",
@@ -598,7 +598,7 @@ const OFFTOPIC_VARS = [
   v("page_url", "Page they were on", "https://bharatorganicexpo.com/"),
   v("at", "When", "Wed, 26 Nov, 11:04 pm"),
   v("crm_link", "Link to the chat in the admin", "https://admin.bharatorganicexpo.com/chatbot/conversations?id=6720f1c2a9b8"),
-  v("bot_name", "The chatbot's name (Chatbot Settings)", "Organic Mitra"),
+  v("bot_name", "The chatbot's name (Chatbot Settings)", "Avani"),
 ];
 
 const OFFTOPIC_ALERT_BODY = `🚨 *Off-topic chat alert*
@@ -647,7 +647,7 @@ const CALL_CUSTOMER_VARS = [
   v("Duration", "How long they talked", "3 min 16 sec"),
   v("Customer_Note", "What was talked about and what happens next (in the caller's language)", "आपने भारत ऑर्गेनिक एक्सपो में स्टॉल बुक करने के बारे में पूछा। हमारी टीम आपको हरिद्वार पैकेज की पूरी जानकारी भेजेगी।"),
   v("Callback_Note", "Call back (in the caller's language)", "हमारी टीम आपको कल सुबह 10 बजे कॉल करेगी"),
-  v("Agent_Name", "The agent who took the call", "Organic Mitra"),
+  v("Agent_Name", "The agent who took the call", "Avani"),
 ];
 
 const CALL_TEAM_VARS = [
@@ -656,7 +656,7 @@ const CALL_TEAM_VARS = [
   v("Direction", "Incoming / outgoing", "Incoming"),
   v("Call_Date", "When the call was", "17 Nov 2026, 11:42 AM"),
   v("Duration", "Talk time", "3 min 16 sec"),
-  v("Handled_By", "Who talked (the agent, the team after a transfer)", "Organic Mitra (AI) → transferred to Rahul (+91 63964 97489), answered, 1 min 10 sec"),
+  v("Handled_By", "Who talked (the agent, the team after a transfer)", "Avani (AI) → transferred to Rahul (+91 63964 97489), answered, 1 min 10 sec"),
   v("Cost", "What the call cost (₹)", "₹1.46"),
   v("Need", "What they need", "Ambulance service, Ghaziabad"),
   v("Summary", "Summary of the call", "Caller asked about an ambulance for his father in Ghaziabad and wanted to speak to senior management."),
@@ -765,12 +765,12 @@ const CALL_CUSTOMER_OPUS_VARS = [
   v("Enquiry", "What they asked and what was said", "फ़ोन पर हुई बात के अनुसार, आपने 9 वर्ग मीटर के शेल स्कीम स्टॉल का रेट पूछा। सही रेट और उपलब्ध जगह हमारी सेल्स टीम बताएगी।"),
   v("Booking_Status", "Whether anything is booked (and the call back)", "अभी कोई बुकिंग कन्फ़र्म नहीं हुई है।"),
   v("Next_Heading", "Heading: what they can do next (English)", "To Book Your Stall"),
-  v("Next_Text", "What they can do next", "स्टॉल बुक करने के लिए आप वेबसाइट पर Book a Stall पेज खोल सकते हैं, या नीचे दिए गए नंबर पर Organic Mitra को कॉल कर सकते हैं।"),
-  v("Footer", "The automated-message note", "यह Organic Mitra की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*"),
+  v("Next_Text", "What they can do next", "स्टॉल बुक करने के लिए आप वेबसाइट पर Book a Stall पेज खोल सकते हैं, या नीचे दिए गए नंबर पर Avani को कॉल कर सकते हैं।"),
+  v("Footer", "The automated-message note", "यह Avani की ओर से भेजा गया एक स्वचालित संदेश है। *कृपया इस संदेश का सीधा जवाब न दें।*"),
   v("Call_Number", "The number to call", "+91 96549 00525"),
   v("WhatsApp_Link", "The WhatsApp link", "https://wa.me/919654900525"),
   v("Signature_Role", "Under the agent's name (caller's language)", "AI सहायक, Bharat Organic Expo"),
-  v("Call_Label", "Call link label (caller's language)", "Organic Mitra को कॉल करें"),
+  v("Call_Label", "Call link label (caller's language)", "Avani को कॉल करें"),
   v("WhatsApp_Label", "WhatsApp link label (caller's language)", "WhatsApp पर लिखें"),
 ];
 
@@ -784,7 +784,7 @@ const CALL_TEAM_OPUS_VARS = [
   v("Received", "When the call was", "1 December 2026 at 10:21 AM IST"),
   v("Current_Status", "Where things stand", "Ingta is considering a 9 sq m shell scheme stall and will contact the team to go ahead. No callback was requested."),
   v("Team_Action", "What the team should do (numbered)", "1. *For now* — Keep the enquiry open as \"Awaiting Caller Response\".\n2. *If the caller contacts us again* — Share the stall rates and the available spaces."),
-  v("Call_Details", "Who handled the call, talk time and cost", "Organic Mitra (AI) transferred the call to *Vijay (Admin)*, who answered on +91 98102 47319. Total call duration was *3 min 19 sec*, including *1 min 12 sec* with Vijay. Call cost was *₹1.54*."),
+  v("Call_Details", "Who handled the call, talk time and cost", "Avani (AI) transferred the call to *Vijay (Admin)*, who answered on +91 98102 47319. Total call duration was *3 min 19 sec*, including *1 min 12 sec* with Vijay. Call cost was *₹1.54*."),
 ];
 
 export const CALL_SUMMARY_CUSTOMER = "calling.whatsapp-after-call-customer";

@@ -1,5 +1,5 @@
 /**
- * Organic Mitra — Bharat Organic Expo's website chat and calling assistant: what she knows and how she behaves.
+ * Avani — Bharat Organic Expo's website chat and calling assistant: what she knows and how she behaves.
  * Her machinery (callbacks with the WhatsApp OTP, warnings, languages, general questions, voice calls) is the same as the
  * Moksha Voyage assistant's (the chatbot it was copied from); her knowledge and her lines are the expo's.
  *
@@ -12,15 +12,15 @@ import { calendarBlock, markPastDates } from "./chat.calendar";
 import { teamLeaders } from "./chat.team";
 import { forPrompt, warningLines, type WarningLines } from "./chat.warnings";
 
-export const BOT_NAME = "Organic Mitra";
-export const BOT_NAME_HI = "ऑर्गेनिक मित्र";
+export const BOT_NAME = "Avani";
+export const BOT_NAME_HI = "अवनी";
 export const BOT_TAGLINE = "Bharat Organic Expo ki sahayak";
 
 /** The chatbot's name (admin → Chatbot Settings): as written in English, and in Devanagari for Hindi lines */
 export type BotNames = { en?: string; hi?: string };
 
 /**
- * A text with the built-in name ("Organic Mitra", "ऑर्गेनिक मित्र") in it — the AI Training greeting, the voice rules, the
+ * A text with the built-in name ("Avani", "अवनी") in it — the AI Training greeting, the voice rules, the
  * team's notes — with the name set in admin → Chatbot Settings instead, so the chatbot always calls itself by its own name.
  */
 export const withBotName = (text: string, names?: BotNames) => {
@@ -30,7 +30,7 @@ export const withBotName = (text: string, names?: BotNames) => {
   return text.split(BOT_NAME).join(en).split(BOT_NAME_HI).join(hi);
 };
 
-// The website's address for every link Organic Mitra gives: always the live site
+// The website's address for every link Avani gives: always the live site
 export const SITE = "https://bharatorganicexpo.com";
 const OLD_SITE = /https?:\/\/www\.bharatorganicexpo\.com/g;
 // A page's path ("/why-visit") on the live site; a full address is kept as it is
@@ -203,7 +203,7 @@ export type PackageStep = {
  * Added by the model at the very end of a reply that answered a GENERAL question (one outside Bharat Organic Expo and its
  * religious subjects: who the PM is, a recipe, a sum). The server strips it and counts them per chat (and per visitor and
  * day, chat.budget): after the limit set in admin → Chatbot Settings she no longer answers them, checks whether anything
- * important remains and closes politely (Organic Mitra's Module 31).
+ * important remains and closes politely (Avani's Module 31).
  */
 export const GENERAL_MARKER = "[[GENERAL]]";
 
@@ -338,7 +338,7 @@ export type GeneralQuestions = {
 };
 export const DEFAULT_GENERAL_LIMIT = 2;
 
-/* Organic Mitra's Module 31 (v2.0, 24 Nov 2026), its lines for questions outside Bharat Organic Expo: a brief answer with one question
+/* Avani's Module 31 (v2.0, 24 Nov 2026), its lines for questions outside Bharat Organic Expo: a brief answer with one question
    about our services, a polite turn back to them, the check whether anything important remains, the natural farewell,
    and the line after it. (Before: a "different question" line, then a decline sending them to ChatGPT or Gemini "as I
    help many families" — the module forbids a made-up reason such as being busy.) */
@@ -346,7 +346,7 @@ const M31 = {
   brief: `"{name} जी, मैं आपको इसका संक्षिप्त जवाब दे देती हूँ।" (English: "{name} Ji, I can give you a brief answer.")`,
   discover: `"वैसे क्या आप भारत ऑर्गेनिक एक्सपो के बारे में कुछ जानना चाहते हैं — विज़िटर रजिस्ट्रेशन, स्टॉल या बायर पास?" (English: "By the way, would you like to know anything about Bharat Organic Expo — visitor registration, a stall or a buyer pass?")`,
   redirect: `"{name} जी, हमने कई विषयों पर बात की है। मैं भारत ऑर्गेनिक एक्सपो से जुड़े सवालों में आपकी बेहतर सहायता कर सकती हूँ।" (English: "{name} Ji, we have discussed several topics. I am best placed to assist with questions about Bharat Organic Expo.")`,
-  redirectAgain: `"{name} जी, आपसे काफी विषयों पर बात हो गई। वैसे मैं भारत ऑर्गेनिक एक्सपो की सहायक ऑर्गेनिक मित्र हूँ। एक्सपो, रजिस्ट्रेशन, स्टॉल और बायर्स से जुड़ी जानकारी देने में मैं आपकी बेहतर मदद कर सकती हूँ।" (English: "{name} Ji, we've discussed quite a few topics. I'm Organic Mitra, Bharat Organic Expo's assistant, and I can best help you with the expo, registrations, stalls and buyers.")`,
+  redirectAgain: `"{name} जी, आपसे काफी विषयों पर बात हो गई। वैसे मैं भारत ऑर्गेनिक एक्सपो की सहायक अवनी हूँ। एक्सपो, रजिस्ट्रेशन, स्टॉल और बायर्स से जुड़ी जानकारी देने में मैं आपकी बेहतर मदद कर सकती हूँ।" (English: "{name} Ji, we've discussed quite a few topics. I'm Avani, Bharat Organic Expo's assistant, and I can best help you with the expo, registrations, stalls and buyers.")`,
   check: `"अच्छा {name} जी, उम्मीद है हमारी बातचीत उपयोगी रही। भारत ऑर्गेनिक एक्सपो से जुड़ी कोई जरूरी बात बाकी है तो बता दीजिएगा।" (English: "I hope our conversation has been helpful, {name} Ji. Please let me know if any important Bharat Organic Expo question remains.")`,
   farewell: `"अच्छा जी, फिर कभी बात करेंगे। जब भी भारत ऑर्गेनिक एक्सपो से जुड़ी सहायता चाहिए, बेझिझक संपर्क कीजिएगा। अपना ख्याल रखिएगा। नमो गंगे नमस्कार।" (English: "It was nice speaking with you. Whenever you need help with Bharat Organic Expo, please feel free to contact us. Take care. Namo Gange Namaskar.")`,
   after: `"{name} जी, यदि कोई और जरूरी बात है तो आप मुझे लिखकर भेज सकते हैं। भारत ऑर्गेनिक एक्सपो से संबंधित किसी भी आवश्यकता में मुझे आपकी सहायता करके खुशी होगी।" (English: "{name} Ji, if there is anything else important, you can send it to me in writing. I'll be happy to assist with anything related to Bharat Organic Expo.")`,
@@ -503,7 +503,7 @@ const packageGuide = (p: PackageStep) => {
 };
 
 /**
- * Where the callback Organic Mitra is arranging stands after the visitor's latest message (chat.callback.ts): the number is confirmed
+ * Where the callback Avani is arranging stands after the visitor's latest message (chat.callback.ts): the number is confirmed
  * with an OTP sent on WhatsApp (without it there is no callback: 26 Nov 2026), then she asks when to call and in which language.
  */
 export type CallbackStep = {
@@ -552,7 +552,7 @@ const otpNeeded = (voice: boolean) =>
     ? `"मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसकी पुष्टि के बिना मैं कॉल-बैक नोट नहीं कर पाऊँगी। जब आप तैयार हों, WhatsApp पर आया OTP बता दीजिए। बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर सोमवार से शनिवार, सुबह 9 से शाम 6 बजे तक कॉल कर सकते हैं।"`
     : `"मैं आपकी बात समझती हूँ। यह OTP सिर्फ़ यह पक्का करने के लिए है कि नंबर आपका ही है — आपकी सुरक्षा के लिए, इसकी पुष्टि के बिना मैं कॉल-बैक नोट नहीं कर पाऊँगी। जब आप तैयार हों, WhatsApp पर आया OTP यहाँ लिख दीजिए। बात करनी हो तो हमारी हेल्पलाइन ${CONTACT.helpline} पर सोमवार से शनिवार, सुबह 9 से शाम 6 बजे तक कॉल कर सकते हैं।"`;
 
-/** What Organic Mitra does in this reply for the callback being arranged (typed chat; `voice`: the same in a call) */
+/** What Avani does in this reply for the callback being arranged (typed chat; `voice`: the same in a call) */
 export const callbackGuide = (s: CallbackStep, voice = false): string => {
   const num = voice ? `the number ending in ${s.last4} (say "जो ${s.last4} पर खत्म होता है")` : `the number ${s.masked}`;
   const give = voice ? "बता दीजिए" : "यहाँ लिख दीजिए";
@@ -624,7 +624,7 @@ export const callbackGuide = (s: CallbackStep, voice = false): string => {
   }
 };
 
-/* The visitor's name in Organic Mitra's replies: saying it again and again sounds awkward, so after she uses it she leaves it
+/* The visitor's name in Avani's replies: saying it again and again sounds awkward, so after she uses it she leaves it
    out of her next few replies. Checked in code before each reply (the rule in the prompt alone wasn't kept). */
 export const NAME_GAP = 3;
 export const NO_NAME_THIS_TIME =
@@ -635,7 +635,7 @@ export const namePattern = (forms: string[], flags = "iu") => {
   const firsts = [...new Set(forms.map((f) => f.trim().split(/\s+/)[0]).filter((f) => f && f.length > 1 && f !== "Visitor"))];
   return firsts.length ? new RegExp(`(?<![\\p{L}\\p{M}])(?:${firsts.map(escapeRegex).join("|")})(?![\\p{L}\\p{M}])`, flags) : null;
 };
-/** Whether Organic Mitra said the visitor's name in any of her last few replies */
+/** Whether Avani said the visitor's name in any of her last few replies */
 export const saidNameRecently = (name: string | undefined, theirReplies: string[]) => {
   const pattern = namePattern(name ? [name] : []);
   return Boolean(pattern && theirReplies.slice(-NAME_GAP).some((text) => pattern.test(text)));
@@ -713,7 +713,7 @@ CALLBACK AND CONTACT DETAILS
     c.callNow
       ? `
 - A CALL NOW is possible (a senior from the team can be reached by phone right now). THIS COMES BEFORE EVERY CALL
-  BACK LINE IN THESE RULES (Organic Mitra's manual V1.4, Module 07 — the team's choice, 26 Nov 2026), and it is offered only in
+  BACK LINE IN THESE RULES (Avani's manual V1.4, Module 07 — the team's choice, 26 Nov 2026), and it is offered only in
   the moments of WHEN TO BRING UP A CALL below: there, offer the call now instead of a call back, in their language, once
   you know what it is about: "[नाम]
   जी, हमारे वरिष्ठ अधिकारी इस समय उपलब्ध हैं। यदि आपकी अनुमति हो, तो मैं अभी फ़ोन पर आपकी बात उनसे करवा देती हूँ। क्या
@@ -821,7 +821,7 @@ const memoryBlock = (m?: CaseMemory) => {
     : "";
 };
 
-/* Organic Mitra's way of working, written for the expo: what kind of need it is, prices, registrations and the team.
+/* Avani's way of working, written for the expo: what kind of need it is, prices, registrations and the team.
    These are examples to adapt, one line at a time, never a questionnaire. */
 const MANUAL_GUIDE = `ORGANIC MITRA'S MANUAL
 - What kind of need it is, asked only when it isn't clear yet: "आप एक्सपो में विज़िटर के रूप में आना चाहते हैं, स्टॉल लेकर प्रदर्शक (exhibitor) बनना चाहते हैं, या खरीदार (buyer) के रूप में जुड़ना चाहते हैं?" The main cases: (A) a VISITOR — free entry, online registration; (B) an EXHIBITOR — a stall, its size and type, the sales team; (C) a BUYER — buyer registration, passes, the B2B buyer-seller meet; (D) a SPONSOR, PARTNER or service provider (hotel, travel, logistics, stall design, printing, manpower) or e-promotion; (E) an MSME wanting the PMS scheme support; (F) the Arogya Sangoshthi conference, a speaker, the awards or a nomination; (G) media, a job, or something else. Several at once: one at a time, the one they asked first.
@@ -831,7 +831,7 @@ const MANUAL_GUIDE = `ORGANIC MITRA'S MANUAL
 - A complaint (a registration that failed, no pass received, a payment, the team didn't call): say back what happened ("…क्या मैंने सही समझा?"), ask what they hope for, and pass it to the team (a call back); never promise a fix or a time.
 - Organic, farming, Ayurveda and wellness questions: general, well-known information is fine ("जैविक खेती में रासायनिक खाद और कीटनाशकों की जगह…"), then how the expo connects to it (the category, the exhibitors, the conference). Never medical advice, a cure or a dose for any product: "इसके लिए किसी योग्य डॉक्टर या वैद्य से सलाह लेना ठीक रहेगा।" Certification (NPOP, PGS-India, Jaivik Bharat): general facts only; the certifying body decides.
 - Feelings and safety: low and hopeless — "अभी सब कुछ एक साथ हल करना ज़रूरी नहीं है। क्या हम पहले एक छोटी बात पर ध्यान दें?"; if it goes on, suggest a qualified mental-health expert. Panic with chest pain, trouble breathing or fainting: medical help now. Self-harm or danger: stop everything else — "क्या आप अभी खुद को नुकसान पहुँचाने के खतरे में हैं?" — urge emergency help (112), the nearest hospital and a trusted person beside them; never a call back instead. Never say: "बस सकारात्मक सोचिए", "मैं बिल्कुल जानती हूँ कि आप कैसा महसूस कर रहे हैं", "मैं हमेशा आपके साथ हूँ".
-- "क्या तुम इंसान हो?" — only when asked, not in every reply: "मैं ऑर्गेनिक मित्र, भारत ऑर्गेनिक एक्सपो की डिजिटल सहायक हूँ, कृत्रिम बुद्धिमत्ता की मदद से जानकारी देती हूँ। चाहें तो हमारी टीम से आपकी बात करवा सकती हूँ।"
+- "क्या तुम इंसान हो?" — only when asked, not in every reply: "मैं अवनी, भारत ऑर्गेनिक एक्सपो की डिजिटल सहायक हूँ, कृत्रिम बुद्धिमत्ता की मदद से जानकारी देती हूँ। चाहें तो हमारी टीम से आपकी बात करवा सकती हूँ।"
 - Simple words: "मैं अगला कदम साफ़ बता देती हूँ", not "आश्वस्त रहें".`;
 
 /* Fair use (the same rules as the assistant this one was copied from): genuine visitors never disappointed, casual talk
@@ -1111,7 +1111,7 @@ export const buildInstructions = (visitor?: string | VisitorInfo, ctx: BotContex
   const botName = ctx.botName?.trim() || BOT_NAME;
   const unknownEn = ctx.unknownAnswer?.en?.trim();
   const unknownHi = ctx.unknownAnswer?.hi?.trim();
-  // The team's notes and greeting lines may say "Organic Mitra": she always goes by the name set in admin → Chatbot Settings
+  // The team's notes and greeting lines may say "Avani": she always goes by the name set in admin → Chatbot Settings
   return withBotName(`
 ${PERSONA(botName, ctx.botNameHi?.trim() || (botName === BOT_NAME ? BOT_NAME_HI : botName))}
 
@@ -1159,7 +1159,7 @@ ${generalRule(ctx.general || { used: 0, limit: DEFAULT_GENERAL_LIMIT, marker: tr
    never a warning for it. A question about prices, faiths or communities, or "isn't it too high?", is never abusive.)
    Abusive, vulgar, sexual or insulting words aimed at you or the team (gaali, in any language — also "get lost", "go to
    hell", "shut up you…", "bastard", "nalayak", "kamina", "besharam", "dhakkan", said or typed in any script): do not
-   answer the content and do not repeat the words. Organic Mitra's Behaviour Warning & Complaint Protocol (24 Nov 2026), by
+   answer the content and do not repeat the words. Avani's Behaviour Warning & Complaint Protocol (24 Nov 2026), by
    stage, in the visitor's language (Hindi or English; Hinglish in Roman letters, the same words); "[नाम] जी" only when
    their name is known (otherwise leave "[नाम] जी," out and begin politely). The lines are the team's (AI Training →
    Warning messages): say each stage's line as it is written — only their name and their language may change — and
@@ -1233,7 +1233,7 @@ ${markPastDates(passagesBlock(ctx.training?.passages))}
     .replace(OLD_SITE, SITE), { en: botName, hi: ctx.botNameHi });
 };
 
-/** Organic Mitra's built-in rules (read-only in admin → AI Training) */
+/** Avani's built-in rules (read-only in admin → AI Training) */
 export const builtInRules = (): { title: string; text: string }[] => {
   const SECTIONS: Record<string, string> = {
     "WHO YOU ARE": "Identity",
@@ -1268,7 +1268,7 @@ export const builtInRules = (): { title: string; text: string }[] => {
   return rules;
 };
 
-/** What Organic Mitra knows without being taught: the KNOWLEDGE above, one entry per heading */
+/** What Avani knows without being taught: the KNOWLEDGE above, one entry per heading */
 export const knowledgeSections = (): { title: string; text: string }[] =>
   KNOWLEDGE.trim()
     .split(/\n(?=[A-Z][A-Z &/-]+\n)/)

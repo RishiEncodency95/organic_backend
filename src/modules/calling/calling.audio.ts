@@ -1,8 +1,8 @@
 /*
- * Sound between a phone line and Organic Mitra's call pipeline.
+ * Sound between a phone line and Avani's call pipeline.
  *
  * Plivo streams the caller as G.711 μ-law at 8 kHz; the pipeline (chat.pipeline.ts) listens to 16 kHz 16-bit PCM, as
- * the website's microphone sends it. Organic Mitra's voice comes out of the pipeline as WAV pieces (ElevenLabs / Sarvam PCM)
+ * the website's microphone sends it. Avani's voice comes out of the pipeline as WAV pieces (ElevenLabs / Sarvam PCM)
  * or whole MP3 lines (her short lines, the fallback voice); the phone needs it as μ-law at 8 kHz again.
  */
 import { logger } from "../../utils/logger";
@@ -85,7 +85,7 @@ export const resample = (input: Float32Array, from: number, to: number): Float32
   return out;
 };
 
-/* ── Decoding Organic Mitra's voice ── */
+/* ── Decoding Avani's voice ── */
 
 type Decoded = { samples: Float32Array; rate: number };
 
@@ -157,13 +157,13 @@ const fromMp3 = (mp3: Buffer): Promise<Decoded | null> => {
   return run;
 };
 
-/** Organic Mitra's voice (a WAV piece or an MP3 line) as 8 kHz μ-law for the phone, at `volume` (1 = as made); null if it couldn't be read */
+/** Avani's voice (a WAV piece or an MP3 line) as 8 kHz μ-law for the phone, at `volume` (1 = as made); null if it couldn't be read */
 export const forPhone = async (audio: Buffer, volume = 1): Promise<Buffer | null> => {
   let decoded: Decoded | null = null;
   try {
     decoded = fromWav(audio) ?? (isMp3(audio) ? await fromMp3(audio) : null);
   } catch (error: any) {
-    logger.warn(`AI Calling: could not decode Organic Mitra's voice (${audio.length} bytes): ${error?.message}`);
+    logger.warn(`AI Calling: could not decode Avani's voice (${audio.length} bytes): ${error?.message}`);
     return null;
   }
   if (!decoded) return null;
