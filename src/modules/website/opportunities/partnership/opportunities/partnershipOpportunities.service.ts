@@ -35,7 +35,7 @@ export const getPartnershipOpportunitiesService = async () => {
 
 export const updatePartnershipOpportunitiesService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicPartnershipOpportunities.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicPartnershipOpportunities.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getPartnershipOpportunitiesByIdService = async (id: string) => {
 
 export const updatePartnershipOpportunitiesByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicPartnershipOpportunities.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicPartnershipOpportunities.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Partnership Opportunities not found");
   return data;
 };

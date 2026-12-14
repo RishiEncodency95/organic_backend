@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "description": "",
   "main": "dist/server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "nodemon --watch src --watch server.ts --ext ts --exec tsx server.ts",
-    "build": "tsc",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
     "seed:admin": "tsx scripts/seed_superadmin.ts",
     "seed:career-options": "tsx scripts/seed_career_options.ts",

@@ -35,7 +35,7 @@ export const getWhyVisitAwardsService = async () => {
 
 export const updateWhyVisitAwardsService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitAwards.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await WhyVisitAwards.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getWhyVisitAwardsByIdService = async (id: string) => {
 
 export const updateWhyVisitAwardsByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitAwards.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyVisitAwards.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Visit Awards not found");
   return data;
 };

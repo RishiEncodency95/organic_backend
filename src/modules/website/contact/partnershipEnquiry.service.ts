@@ -127,7 +127,7 @@ export const updatePartnershipEnquiryService = async (id: string, payload: any) 
   // Only the status is editable from the admin.
   const update: any = {};
   if (payload?.status) update.status = payload.status;
-  return PartnershipEnquiry.findByIdAndUpdate(id, update, { new: true, runValidators: true });
+  return PartnershipEnquiry.findByIdAndUpdate(id, update, { returnDocument: "after", runValidators: true });
 };
 
 export const deletePartnershipEnquiryService = async (id: string) => PartnershipEnquiry.findByIdAndDelete(id);

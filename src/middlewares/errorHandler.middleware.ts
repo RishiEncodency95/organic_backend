@@ -10,12 +10,22 @@ export const errorHandler = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _next: NextFunction
 ): void => {
-  logger.error({
-    message: err.message,
-    stack: err.stack,
-    path: req.path,
-    method: req.method,
-  });
+  const isClientApiError = err instanceof ApiError && err.statusCode < 500;
+  if (isClientApiError) {
+    logger.warn({
+      message: err.message,
+      statusCode: err.statusCode,
+      path: req.path,
+      method: req.method,
+    });
+  } else {
+    logger.error({
+      message: err.message,
+      stack: err.stack,
+      path: req.path,
+      method: req.method,
+    });
+  }
 
   // ApiError — known/expected errors
   if (err instanceof ApiError) {

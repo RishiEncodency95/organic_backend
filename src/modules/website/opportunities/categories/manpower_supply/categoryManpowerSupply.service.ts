@@ -35,7 +35,7 @@ export const getCategoryManpowerSupplyService = async () => {
 
 export const updateCategoryManpowerSupplyService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryManpowerSupply.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryManpowerSupply.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryManpowerSupplyByIdService = async (id: string) => {
 
 export const updateCategoryManpowerSupplyByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryManpowerSupply.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryManpowerSupply.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Manpower Supply not found");
   return data;
 };

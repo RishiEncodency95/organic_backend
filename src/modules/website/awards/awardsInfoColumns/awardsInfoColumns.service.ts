@@ -66,7 +66,7 @@ export const updateAwardsInfoColumnsService = async (payload: any) => {
   }
 
   const data = await AwardsInfoColumns.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

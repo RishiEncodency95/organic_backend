@@ -39,7 +39,7 @@ export const updateSponsorshipCategoriesService = async (payload: any, files?: a
   }
 
   const data = await SponsorshipCategories.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

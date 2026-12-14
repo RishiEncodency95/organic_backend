@@ -110,7 +110,7 @@ export const updateFeedbackStatusService = async (id: string, status: unknown) =
   if (!FEEDBACK_STATUSES.includes(status as any)) {
     throw ApiError.badRequest(`Status must be one of: ${FEEDBACK_STATUSES.join(", ")}`);
   }
-  const doc = await Feedback.findByIdAndUpdate(id, { status }, { new: true, runValidators: true });
+  const doc = await Feedback.findByIdAndUpdate(id, { status }, { returnDocument: "after", runValidators: true });
   if (!doc) throw ApiError.notFound("Feedback not found.");
   return doc;
 };

@@ -54,7 +54,7 @@ export const getContactEnquiryByIdService = async (id: string) => {
 
 export const updateContactEnquiryService = async (id: string, payload: any) => {
   const enquiry = await ContactEnquiry.findByIdAndUpdate(id, payload, {
-    new: true,
+    returnDocument: "after",
   });
   return enquiry;
 };

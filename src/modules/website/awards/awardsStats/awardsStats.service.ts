@@ -41,7 +41,7 @@ export const updateAwardsStatsService = async (payload: any) => {
   }
 
   const data = await AwardsStats.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

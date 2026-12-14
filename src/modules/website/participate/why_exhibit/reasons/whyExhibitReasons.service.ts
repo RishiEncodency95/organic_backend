@@ -162,7 +162,7 @@ export const getWhyExhibitReasonsByIdService = async (id: string) => {
 
 export const updateWhyExhibitReasonsByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyExhibitReasons.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyExhibitReasons.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Reason item not found");
   return data;
 };

@@ -213,7 +213,7 @@ export const updateAwardsCategoriesService = async (payload: any) => {
   }
 
   const data = await AwardsCategories.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

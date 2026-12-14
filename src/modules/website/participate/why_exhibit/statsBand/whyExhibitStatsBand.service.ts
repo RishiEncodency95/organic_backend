@@ -44,7 +44,7 @@ export const getWhyExhibitStatsBandByIdService = async (id: string) => {
 };
 
 export const updateWhyExhibitStatsBandByIdService = async (id: string, payload: any) => {
-  const data = await WhyExhibitStatsBand.findByIdAndUpdate(id, payload, { new: true });
+  const data = await WhyExhibitStatsBand.findByIdAndUpdate(id, payload, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Stat item not found");
   return data;
 };

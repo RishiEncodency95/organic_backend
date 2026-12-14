@@ -9,6 +9,6 @@ export const getMsmeFinalCtaService = async () => {
 };
 
 export const updateMsmeFinalCtaService = async (payload: any) => {
-  const data = await MsmeFinalCta.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmeFinalCta.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

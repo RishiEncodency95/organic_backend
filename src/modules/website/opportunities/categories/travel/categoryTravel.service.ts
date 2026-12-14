@@ -35,7 +35,7 @@ export const getCategoryTravelService = async () => {
 
 export const updateCategoryTravelService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryTravel.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryTravel.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryTravelByIdService = async (id: string) => {
 
 export const updateCategoryTravelByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryTravel.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryTravel.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Travel not found");
   return data;
 };

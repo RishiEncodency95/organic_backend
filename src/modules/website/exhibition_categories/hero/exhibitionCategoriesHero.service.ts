@@ -25,5 +25,5 @@ export const updateExhibitionCategoriesHeroService = async (payload: any) => {
     }));
   }
 
-  return ExhibitionCategoriesHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  return ExhibitionCategoriesHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
 };

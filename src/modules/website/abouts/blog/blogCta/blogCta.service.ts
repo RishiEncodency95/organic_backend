@@ -13,7 +13,7 @@ export const updateBlogCtaService = async (payload: any) => {
   if (!data) {
     data = await BlogCta.create(payload);
   } else {
-    data = await BlogCta.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await BlogCta.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

@@ -27,7 +27,7 @@ export const updateAdvisoryHeroService = async (payload: any, files?: any) => {
   }
 
   const data = await AdvisoryHero.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

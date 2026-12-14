@@ -13,7 +13,7 @@ export const updateWhyJoinAdvisoryService = async (payload: any) => {
   if (!data) {
     data = await WhyJoinAdvisory.create(payload);
   } else {
-    data = await WhyJoinAdvisory.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await WhyJoinAdvisory.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

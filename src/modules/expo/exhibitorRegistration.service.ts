@@ -295,7 +295,7 @@ export const verifyExhibitorPaymentService = async (body: any) => {
   }
 
   // Book the stall only if it is still free; otherwise keep the payment and flag it for the team.
-  const booked = await Stall.findOneAndUpdate({ _id: reg.stall, status: "available" }, { status: "booked" }, { new: true });
+  const booked = await Stall.findOneAndUpdate({ _id: reg.stall, status: "available" }, { status: "booked" }, { returnDocument: "after" });
   reg.paymentStatus = "paid";
   reg.razorpayPaymentId = paymentId;
   reg.paidAt = new Date();
@@ -335,7 +335,7 @@ export const updateExhibitorStatusService = async (id: string, status: unknown, 
   const doc = await ExhibitorRegistration.findByIdAndUpdate(
     id,
     { status, statusUpdatedBy: by, statusUpdatedAt: new Date() },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).select("-details -finance");
   if (!doc) throw ApiError.notFound("Exhibitor registration not found.");
   return doc;

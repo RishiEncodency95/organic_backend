@@ -30,7 +30,7 @@ export const updateTestimonialsCarouselService = async (payload: any) => {
   }
 
   const data = await TestimonialsCarousel.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

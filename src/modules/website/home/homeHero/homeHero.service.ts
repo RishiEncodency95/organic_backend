@@ -34,7 +34,7 @@ export const updateHomeHeroByIdService = async (id: string, payload: any, file?:
   if (file) {
     updateData.img = `${file.filename}`;
   }
-  const data = await HomeHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await HomeHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Home Hero banner not found");
   return data;
 };

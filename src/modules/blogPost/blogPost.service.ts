@@ -289,7 +289,7 @@ export const updateBlogPostService = async (id: string, payload: any) => {
     updateData.featured = Boolean(payload.featured ?? payload.showOnHome);
   }
 
-  const post = await BlogPost.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+  const post = await BlogPost.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
   if (post) {
     await syncSeoEntry(post);
   }

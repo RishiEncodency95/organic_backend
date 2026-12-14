@@ -24,7 +24,7 @@ export const updateAdvisoryBoardGridMemberByIdService = async (id: string, paylo
   if (file) {
     updateData.image = `${file.filename}`;
   }
-  const data = await AdvisoryBoardGridMember.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await AdvisoryBoardGridMember.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Advisory Board Member not found");
   return data;
 };

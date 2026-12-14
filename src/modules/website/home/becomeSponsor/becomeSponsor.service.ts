@@ -40,7 +40,7 @@ export const updateBecomeSponsorService = async (payload: any, files?: any) => {
   }
 
   const data = await BecomeSponsor.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

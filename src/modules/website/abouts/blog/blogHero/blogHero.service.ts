@@ -24,7 +24,7 @@ export const updateBlogHeroService = async (payload: any, files?: any) => {
   if (!data) {
     data = await BlogHero.create(updateData);
   } else {
-    data = await BlogHero.findByIdAndUpdate(data._id, updateData, { new: true });
+    data = await BlogHero.findByIdAndUpdate(data._id, updateData, { returnDocument: "after" });
   }
   return data;
 };

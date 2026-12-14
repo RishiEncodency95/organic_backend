@@ -35,7 +35,7 @@ export const getEPromotionOpportunitiesService = async () => {
 
 export const updateEPromotionOpportunitiesService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionOpportunities.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicEPromotionOpportunities.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getEPromotionOpportunitiesByIdService = async (id: string) => {
 
 export const updateEPromotionOpportunitiesByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionOpportunities.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicEPromotionOpportunities.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("E-Promotion Opportunities not found");
   return data;
 };

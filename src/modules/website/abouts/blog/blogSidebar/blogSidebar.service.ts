@@ -13,7 +13,7 @@ export const updateBlogSidebarService = async (payload: any) => {
   if (!data) {
     data = await BlogSidebar.create(payload);
   } else {
-    data = await BlogSidebar.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await BlogSidebar.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

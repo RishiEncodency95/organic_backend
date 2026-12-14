@@ -13,7 +13,7 @@ export const updateBlogSlugBottomBannerService = async (payload: any) => {
   if (!data) {
     data = await BlogSlugBottomBanner.create(payload);
   } else {
-    data = await BlogSlugBottomBanner.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await BlogSlugBottomBanner.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

@@ -13,7 +13,7 @@ export const updateBlogExpertsService = async (payload: any) => {
   if (!data) {
     data = await BlogExperts.create(payload);
   } else {
-    data = await BlogExperts.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await BlogExperts.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

@@ -84,7 +84,7 @@ export const updateBeyondExhibitionService = async (payload: any, files?: any) =
   }
 
   const data = await BeyondExhibition.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

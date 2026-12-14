@@ -91,7 +91,7 @@ export const updateAudienceStripService = async (payload: any) => {
       items: updateData.items ?? [],
     },
     {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       setDefaultsOnInsert: true,
     }

@@ -13,7 +13,7 @@ export const updateNominateBannerService = async (payload: any) => {
   if (!data) {
     data = await NominateBanner.create(payload);
   } else {
-    data = await NominateBanner.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await NominateBanner.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

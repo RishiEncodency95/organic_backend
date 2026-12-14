@@ -108,7 +108,7 @@ export const updateCareerOption = async (req: Request, res: Response): Promise<v
     if (order !== undefined && Number.isFinite(Number(order))) update.order = Number(order);
     if (isActive !== undefined) update.isActive = Boolean(isActive);
 
-    const option = await CareerOption.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    const option = await CareerOption.findByIdAndUpdate(req.params.id, update, { returnDocument: "after", runValidators: true });
     if (!option) {
       res.status(404).json({ success: false, message: "Option not found" });
       return;

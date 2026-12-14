@@ -35,7 +35,7 @@ export const getWhyVisitBuyerSellerService = async () => {
 
 export const updateWhyVisitBuyerSellerService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitBuyerSeller.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await WhyVisitBuyerSeller.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getWhyVisitBuyerSellerByIdService = async (id: string) => {
 
 export const updateWhyVisitBuyerSellerByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await WhyVisitBuyerSeller.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await WhyVisitBuyerSeller.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Why Visit Buyer Seller not found");
   return data;
 };

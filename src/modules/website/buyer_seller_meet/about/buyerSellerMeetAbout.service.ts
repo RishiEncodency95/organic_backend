@@ -35,7 +35,7 @@ export const getBuyerSellerMeetAboutService = async () => {
 
 export const updateBuyerSellerMeetAboutService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetAbout.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await BuyerSellerMeetAbout.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getBuyerSellerMeetAboutByIdService = async (id: string) => {
 
 export const updateBuyerSellerMeetAboutByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetAbout.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await BuyerSellerMeetAbout.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Buyer Seller Meet About not found");
   return data;
 };

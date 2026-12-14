@@ -197,7 +197,7 @@ export const getConferenceSeminarsService = async () => {
 export const updateConferenceSeminarsService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
   const data = await ConferenceSeminars.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });

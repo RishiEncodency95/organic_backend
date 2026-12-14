@@ -35,7 +35,7 @@ export const getEPromotionHeroService = async () => {
 
 export const updateEPromotionHeroService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicEPromotionHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getEPromotionHeroByIdService = async (id: string) => {
 
 export const updateEPromotionHeroByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicEPromotionHero.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicEPromotionHero.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("E-Promotion Hero not found");
   return data;
 };

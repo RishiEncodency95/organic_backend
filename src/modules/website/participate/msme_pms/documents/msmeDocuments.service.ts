@@ -9,6 +9,6 @@ export const getMsmeDocumentsService = async () => {
 };
 
 export const updateMsmeDocumentsService = async (payload: any) => {
-  const data = await MsmeDocuments.findOneAndUpdate({}, payload, { new: true, upsert: true });
+  const data = await MsmeDocuments.findOneAndUpdate({}, payload, { returnDocument: "after", upsert: true });
   return data;
 };

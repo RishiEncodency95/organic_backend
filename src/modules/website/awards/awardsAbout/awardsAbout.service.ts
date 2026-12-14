@@ -27,7 +27,7 @@ export const updateAwardsAboutService = async (payload: any) => {
     updateData.shortDescription = updateData.description;
   }
   const data = await AwardsAbout.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

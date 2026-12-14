@@ -35,7 +35,7 @@ export const getCategoryStallDesignService = async () => {
 
 export const updateCategoryStallDesignService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryStallDesign.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicCategoryStallDesign.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getCategoryStallDesignByIdService = async (id: string) => {
 
 export const updateCategoryStallDesignByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicCategoryStallDesign.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicCategoryStallDesign.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Category Stall Design not found");
   return data;
 };

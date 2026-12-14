@@ -105,7 +105,7 @@ export const updateAwardsNominationHeroService = async (payload: any) => {
   }
 
   const data = await AwardsNominationHero.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

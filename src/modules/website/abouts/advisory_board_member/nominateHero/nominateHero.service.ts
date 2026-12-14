@@ -25,5 +25,5 @@ export const updateNominateHeroService = async (payload: any) => {
     }));
   }
 
-  return NominateAdvisoryHero.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  return NominateAdvisoryHero.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
 };

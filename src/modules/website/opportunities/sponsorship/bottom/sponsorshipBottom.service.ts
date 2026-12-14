@@ -35,7 +35,7 @@ export const getSponsorshipBottomService = async () => {
 
 export const updateSponsorshipBottomService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicSponsorshipBottom.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await OrganicSponsorshipBottom.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getSponsorshipBottomByIdService = async (id: string) => {
 
 export const updateSponsorshipBottomByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await OrganicSponsorshipBottom.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await OrganicSponsorshipBottom.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Sponsorship Bottom not found");
   return data;
 };

@@ -65,7 +65,7 @@ export async function updateSeo(data?: any, by?: string) {
   return Seo.findOneAndUpdate(
     { page: "home" },
     { $set: set, $setOnInsert: { page: "home", isActive: true } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   ).lean();
 }
 export async function getHome2Page() { return getPage(); }

@@ -13,7 +13,7 @@ export const updateBlogLatestService = async (payload: any) => {
   if (!data) {
     data = await BlogLatest.create(payload);
   } else {
-    data = await BlogLatest.findByIdAndUpdate(data._id, payload, { new: true });
+    data = await BlogLatest.findByIdAndUpdate(data._id, payload, { returnDocument: "after" });
   }
   return data;
 };

@@ -35,7 +35,7 @@ export const getBuyerSellerMeetWhyJoinService = async () => {
 
 export const updateBuyerSellerMeetWhyJoinService = async (payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetWhyJoin.findOneAndUpdate({}, updateData, { new: true, upsert: true });
+  const data = await BuyerSellerMeetWhyJoin.findOneAndUpdate({}, updateData, { returnDocument: "after", upsert: true });
   return data;
 };
 
@@ -56,7 +56,7 @@ export const getBuyerSellerMeetWhyJoinByIdService = async (id: string) => {
 
 export const updateBuyerSellerMeetWhyJoinByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parseJsonFields(payload, files);
-  const data = await BuyerSellerMeetWhyJoin.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await BuyerSellerMeetWhyJoin.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Buyer Seller Meet Why Join not found");
   return data;
 };

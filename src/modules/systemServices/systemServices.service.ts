@@ -125,7 +125,7 @@ export async function createSystemService(payload: Partial<IExternalService>) {
 }
 
 export async function updateSystemService(id: string, payload: Partial<IExternalService>) {
-  return ExternalService.findByIdAndUpdate(id, payload, { new: true });
+  return ExternalService.findByIdAndUpdate(id, payload, { returnDocument: "after" });
 }
 
 export async function removeSystemService(id: string) {

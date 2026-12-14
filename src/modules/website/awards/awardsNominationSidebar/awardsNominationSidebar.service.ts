@@ -75,7 +75,7 @@ export const updateNominationSidebarService = async (payload: any) => {
   }
 
   const data = await AwardsNominationSidebar.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;

@@ -156,7 +156,7 @@ export const updatePageStatus = async (req: Request, res: Response) => {
     const doc = await Settings.findOneAndUpdate(
       { website },
       { $set: update },
-      { new: true, upsert: true }
+      { returnDocument: "after", upsert: true }
     ).lean<{ data?: Record<string, any> }>();
     revalidateWebsite();
 

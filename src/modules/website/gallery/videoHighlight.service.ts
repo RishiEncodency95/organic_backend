@@ -25,11 +25,11 @@ export const updateVideoHighlight = async (id: string, data: any) => {
   if (!data.title || data.title.trim() === "") {
     data.title = data.category || "Video Highlight";
   }
-  return VideoHighlight.findByIdAndUpdate(id, { $set: data }, { new: true });
+  return VideoHighlight.findByIdAndUpdate(id, { $set: data }, { returnDocument: "after" });
 };
 
 export const updateVideoHighlightStatus = async (id: string, status: "Published" | "Draft") => {
-  return VideoHighlight.findByIdAndUpdate(id, { $set: { status } }, { new: true });
+  return VideoHighlight.findByIdAndUpdate(id, { $set: { status } }, { returnDocument: "after" });
 };
 
 export const deleteVideoHighlight = async (id: string) => {

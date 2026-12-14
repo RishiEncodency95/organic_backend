@@ -32,7 +32,7 @@ export const updateMsmeOfficialMessageService = async (payload: any) => {
   }
 
   const data = await MsmeOfficialMessage.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });

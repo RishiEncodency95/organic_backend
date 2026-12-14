@@ -103,7 +103,7 @@ export const getPartnersAndBrandsService = async () => {
     (data.emergingBrandsLogos?.length || 0);
 
   if (totalItems === 0) {
-    data = await PartnersAndBrands.findOneAndUpdate({}, DEFAULT_PARTNERS, { new: true, upsert: true });
+    data = await PartnersAndBrands.findOneAndUpdate({}, DEFAULT_PARTNERS, { returnDocument: "after", upsert: true });
   }
 
   return data;
@@ -112,7 +112,7 @@ export const getPartnersAndBrandsService = async () => {
 export const updatePartnersAndBrandsService = async (payload: any, files?: any) => {
   const updateData = parsePayload(payload, files);
   const data = await PartnersAndBrands.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
   });
   return data;
@@ -135,7 +135,7 @@ export const getPartnersAndBrandsByIdService = async (id: string) => {
 
 export const updatePartnersAndBrandsByIdService = async (id: string, payload: any, files?: any) => {
   const updateData = parsePayload(payload, files);
-  const data = await PartnersAndBrands.findByIdAndUpdate(id, updateData, { new: true });
+  const data = await PartnersAndBrands.findByIdAndUpdate(id, updateData, { returnDocument: "after" });
   if (!data) throw ApiError.notFound("Partners and Brands not found");
   return data;
 };

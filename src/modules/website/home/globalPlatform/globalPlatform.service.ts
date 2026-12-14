@@ -206,7 +206,7 @@ export const updateGlobalPlatformService = async (payload: any, files?: any) => 
   }
 
   const data = await GlobalPlatform.findOneAndUpdate({}, updateData, {
-    new: true,
+    returnDocument: "after",
     upsert: true,
     setDefaultsOnInsert: true,
   });

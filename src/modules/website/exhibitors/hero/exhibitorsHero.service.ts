@@ -9,5 +9,5 @@ export const getExhibitorsHeroService = async () => {
 };
 
 export const updateExhibitorsHeroService = async (payload: any) => {
-  return ExhibitorsHero.findOneAndUpdate({}, { ...payload }, { new: true, upsert: true });
+  return ExhibitorsHero.findOneAndUpdate({}, { ...payload }, { returnDocument: "after", upsert: true });
 };
