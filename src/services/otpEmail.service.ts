@@ -1,4 +1,5 @@
 import { getTransporter } from "./email.service";
+import { getDynamicEventInfo } from "../utils/eventInfo";
 
 export interface OtpMailResult {
   sent: boolean;
@@ -51,8 +52,9 @@ export const sendOtpEmail = async (
   recipientEmail: string,
   otp: string,
   name: string = "",
-  eventName: string = "Bharat Organic Expo 2026"
+  eventName?: string
 ): Promise<OtpMailResult> => {
+  const resolvedEventName = eventName || (await getDynamicEventInfo()).eventName;
   const transporter = getTransporter();
   if (!transporter) {
     return { sent: false, error: "Email service is not configured on the server (SMTP credentials missing)." };
@@ -66,10 +68,10 @@ export const sendOtpEmail = async (
       from: `"${fromName}" <${fromEmail}>`,
       to: recipientEmail,
       subject: `${otp} is your Bharat Organic Expo verification code`,
-      html: buildOtpHtml(otp, name, eventName),
+      html: buildOtpHtml(otp, name, resolvedEventName),
       // Plain-text alternative keeps the code readable in clients that block HTML,
       // and materially improves the odds of landing in the inbox over spam.
-      text: `Your ${eventName} verification code is ${otp}. It expires in ${OTP_VALIDITY_MINUTES} minutes.`,
+      text: `Your ${resolvedEventName} verification code is ${otp}. It expires in ${OTP_VALIDITY_MINUTES} minutes.`,
     });
 
     // A resolved sendMail only means the relay took the message — it can still have

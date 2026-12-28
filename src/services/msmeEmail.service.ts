@@ -1,5 +1,6 @@
 import EmailLog from "../models/careers/EmailLog.model";
 import { getTransporter } from "./email.service";
+import { getDynamicEventInfo } from "../utils/eventInfo";
 
 export interface SendMsmeEmailOptions {
   recipientEmail: string;
@@ -15,6 +16,7 @@ const formatAmount = (amount?: number) => (amount ? `₹${amount.toLocaleString(
 
 export const sendMsmeCandidateConfirmationEmail = async (options: SendMsmeEmailOptions): Promise<boolean> => {
   const { recipientEmail, enterpriseName, applicationId, stallType, stallSize, amount, submittedAt } = options;
+  const { eventName, year } = await getDynamicEventInfo();
 
   const subject = `Bharat Organic Expo – PMS Application Received (${applicationId})`;
   const fromName = process.env.FROM_NAME || "Bharat Organic Expo";
@@ -47,12 +49,12 @@ export const sendMsmeCandidateConfirmationEmail = async (options: SendMsmeEmailO
   <body>
     <div class="container">
       <div class="header">
-        <h1>Bharat Organic Expo 2027</h1>
+        <h1>${eventName}</h1>
         <p>PMS Support Application Confirmation</p>
       </div>
       <div class="content">
         <h2>Dear ${enterpriseName},</h2>
-        <p>Thank you for applying for PMS (Participation & Marketing Support) at Bharat Organic Expo 2027. We have successfully received your application and payment.</p>
+        <p>Thank you for applying for PMS (Participation & Marketing Support) at ${eventName}. We have successfully received your application and payment.</p>
 
         <div class="card">
           <div class="detail-row">
@@ -83,10 +85,10 @@ export const sendMsmeCandidateConfirmationEmail = async (options: SendMsmeEmailO
 
         <p>Our PMS support team is currently reviewing your application. PMS assistance eligibility and the assisted amount (if approved) will be assessed by the Ministry of MSME as per scheme guidelines after the event.</p>
 
-        <p>Best regards,<br><strong>PMS Support Team</strong><br>Bharat Organic Expo 2027</p>
+        <p>Best regards,<br><strong>PMS Support Team</strong><br>${eventName}</p>
       </div>
       <div class="footer">
-        <p>&copy; 2027 Bharat Organic Expo. All rights reserved.</p>
+        <p>&copy; ${year} Bharat Organic Expo. All rights reserved.</p>
       </div>
     </div>
   </body>

@@ -44,28 +44,15 @@ app.use(
 );
 
 // CORS configuration — allow frontend & admin origins
+// Omit `allowedHeaders` so `cors` mirrors `Access-Control-Request-Headers`
+// (a literal "*" is rejected by browsers when `credentials: true` is set).
 app.use(
   cors({
     origin: true,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["*"],
-    exposedHeaders: ["*"],
   })
 );
-
-// Explicit Preflight Handler
-app.use((req, res, next) => {
-  if (req.method === "OPTIONS") {
-    res.header("Access-Control-Allow-Origin", req.headers.origin || "*");
-    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-    res.header("Access-Control-Allow-Headers", req.headers["access-control-request-headers"] || "*");
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.status(200).end();
-    return;
-  }
-  next();
-});
 
 
 // ─── General Middlewares ──────────────────────────────────────────────────────

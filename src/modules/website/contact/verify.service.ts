@@ -1,6 +1,7 @@
 import Otp from "../../../models/contact/otp.model";
 import { env } from "../../../config/env";
 import { sendOtpEmail } from "../../../services/otpEmail.service";
+import { getDynamicEventInfo } from "../../../utils/eventInfo";
 import { sendOtpWhatsApp } from "../../../services/whatsapp.service";
 import { getWhatsAppTemplate } from "../../messageTemplates/messageTemplates.service";
 import { WHATSAPP_OTP } from "../../messageTemplates/messageTemplates.definitions";
@@ -13,8 +14,9 @@ export const sendPhoneOtpService = async (
   phone: string,
   profile: string = "CONTACT_ENQUIRY",
   name: string = "",
-  eventName: string = "BOE2026"
+  eventName?: string
 ) => {
+  const resolvedEventCode = eventName || (await getDynamicEventInfo()).eventCode;
   // Generate 6 digit numeric OTP
   const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -41,7 +43,7 @@ export const sendPhoneOtpService = async (
     otp: generatedOtp,
     profile,
     name,
-    eventName,
+    eventName: resolvedEventCode,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
@@ -112,8 +114,11 @@ export const sendEmailOtpService = async (
   email: string,
   profile: string = "SPEAKER",
   name: string = "",
-  eventName: string = "BOE2026"
+  eventName?: string
 ) => {
+  const info = await getDynamicEventInfo();
+  const resolvedEventCode = eventName || info.eventCode;
+  const resolvedEmailEventName = eventName || info.eventName;
   const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
   await Otp.deleteMany({ email, isVerified: false });
@@ -123,14 +128,14 @@ export const sendEmailOtpService = async (
     otp: generatedOtp,
     profile,
     name,
-    eventName,
+    eventName: resolvedEventCode,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
   // This used to report "OTP sent successfully" without ever sending anything, so the
   // browser started its resend countdown for a mail that was never posted. Mirrors the
   // WhatsApp path above: only a delivery the mail server actually accepted counts.
-  const { sent, error } = await sendOtpEmail(email, generatedOtp, name, eventName);
+  const { sent, error } = await sendOtpEmail(email, generatedOtp, name, resolvedEmailEventName);
 
   // The OTP itself must never reach the browser in production — anyone could read it
   // from this response and verify as someone else. Kept only for local development.

@@ -5,6 +5,7 @@ import { getBotNames } from "../chatbot/chatbot.service";
 import { callbackSettings } from "../chatbot/chatbot.runtime";
 import { sendPhoneOtpService, verifyPhoneOtpService } from "../contact/verify.service";
 import { sendWhatsAppTemplate } from "../../services/whatsapp.service";
+import { getDynamicEventInfo } from "../../utils/eventInfo";
 import { getWhatsAppTemplate } from "../messageTemplates/messageTemplates.service";
 import { CHAT_PACKAGE_DETAILS } from "../messageTemplates/messageTemplates.definitions";
 import { renderPlain } from "../messageTemplates/messageTemplates.render";
@@ -81,17 +82,20 @@ export const asksForDetailsWhatsApp = (message: string, herLastSaid = ""): boole
 };
 
 /** The expo's essentials, sent when they ask for "the details" on WhatsApp without anything she explained just before */
-const EXPO_DETAILS = [
-  "*Bharat Organic Expo 2027* — International Trade Fair on Organic Products",
-  "📅 19–21 February 2027",
-  "📍 Hall 12, Bharat Mandapam (Pragati Maidan), New Delhi",
-  "",
-  "Visitor registration (free entry): https://bharatorganicexpo.com/registration/visitor-registration",
-  "Book a stall: https://bharatorganicexpo.com/registration/book-a-stand",
-  "Buyer registration: https://bharatorganicexpo.com/registration/buyer-registration",
-  "MSME support (PMS scheme): https://bharatorganicexpo.com/participate/msme",
-  "Sponsorship: https://bharatorganicexpo.com/sponsorship",
-].join("\n");
+const buildExpoDetails = async () => {
+  const info = await getDynamicEventInfo();
+  return [
+    `*${info.eventName}* — International Trade Fair on Organic Products`,
+    `📅 ${info.fullDate}`,
+    `📍 Hall 12, ${info.venue}, ${info.city}`,
+    "",
+    "Visitor registration (free entry): https://bharatorganicexpo.com/registration/visitor-registration",
+    "Book a stall: https://bharatorganicexpo.com/registration/book-a-stand",
+    "Buyer registration: https://bharatorganicexpo.com/registration/buyer-registration",
+    "MSME support (PMS scheme): https://bharatorganicexpo.com/participate/msme",
+    "Sponsorship: https://bharatorganicexpo.com/sponsorship",
+  ].join("\n");
+};
 
 /** Converts markdown chat links `[Label](url)` and bullets into clean plain-text WhatsApp lines for Opus */
 const cleanDetailForWhatsApp = (raw: string, visitorName: string, botName: string) => {
@@ -138,7 +142,7 @@ const sendOtp = async (sessionId: string, phone: string, name: string) => {
  * text in the visitor's language — Hindi (Devanagari) or English, as they talked (2 Dec 2026)
  */
 const deliver = async (sessionId: string, phone: string, _channel: PackageChannel, name: string, _lang: MessageLang): Promise<PackageStep> =>
-  deliverCustomDetail(sessionId, phone, name, EXPO_DETAILS);
+  deliverCustomDetail(sessionId, phone, name, await buildExpoDetails());
 
 const deliverCustomDetail = async (sessionId: string, phone: string, name: string, detailText: string): Promise<PackageStep> => {
   const last4 = phone.slice(-4);
