@@ -481,7 +481,9 @@ export const dismissReview = asyncHandler(async (req: Request, res: Response) =>
 
 // GET /api/chat/config — published name, greetings and on/off for the website chat
 export const getPublicChatConfig = asyncHandler(async (_req: Request, res: Response) => {
-  res.setHeader("Cache-Control", "public, max-age=60");
+  /* Asked again each time (its ETag answers 304 when nothing changed): with "max-age=60" the chatbot switched off and on
+     again in Chatbot Settings stayed hidden on the website for a minute, the browser keeping its "off" (as Moksha Voyage's) */
+  res.setHeader("Cache-Control", "no-cache");
   // The greeting saved in AI Training (only once the team has saved one)
   const [publicSettings, training] = await Promise.all([getPublicSettings(), getTrainingSettings().catch(() => null)]);
   const names = { en: publicSettings.name, hi: publicSettings.nameHi };

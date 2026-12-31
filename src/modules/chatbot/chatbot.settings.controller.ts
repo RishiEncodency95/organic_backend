@@ -115,6 +115,8 @@ const settingsView = (doc: any) => {
     offTopicAlerts: offTopicAlertSettings(),
     // The website chat window's background: "default" (the ghat artwork) or "white"
     background: chatBackgroundOf(site),
+    // The chatbot on the website at all (its published settings' on / off, the Chatbot Manager's too)
+    chatbotOn: doc.published?.settings?.enabled !== false,
     // What each setting is until it is saved (the .env, else built in), and what the server can use
     defaults: {
       name: BOT_NAME,
@@ -281,6 +283,11 @@ export const saveChatbotSettings = asyncHandler(async (req: Request, res: Respon
     };
   }
   if (body.background !== undefined) $set["site.look.background"] = body.background === "white" ? "white" : "default";
+  // The chatbot on / off on the website, at once (draft and published alike: no Publish needed for it)
+  if (body.chatbotOn !== undefined) {
+    $set["draft.settings.enabled"] = body.chatbotOn !== false;
+    $set["published.settings.enabled"] = body.chatbotOn !== false;
+  }
 
   // Avani's Module 31: the monthly budget (0 = no limit) and its protected reserve, who is emailed, and a visitor's day
   if (body.budget && typeof body.budget === "object") {
