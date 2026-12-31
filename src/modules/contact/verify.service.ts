@@ -5,6 +5,7 @@ import { sendOtpWhatsApp } from "../../services/whatsapp.service";
 import { getWhatsAppTemplate } from "../messageTemplates/messageTemplates.service";
 import { WHATSAPP_OTP } from "../messageTemplates/messageTemplates.definitions";
 import { renderPlain } from "../messageTemplates/messageTemplates.render";
+import { getDynamicEventInfo } from "../../utils/eventInfo";
 
 // How long a verified OTP stays valid as proof of ownership for a later form submit.
 const VERIFIED_OTP_TTL_MS = 2 * 60 * 60 * 1000;
@@ -13,11 +14,12 @@ export const sendPhoneOtpService = async (
   phone: string,
   profile: string = "CONTACT_ENQUIRY",
   name: string = "",
-  eventName: string = "BOE2026",
+  eventName?: string,
   // (the chat's call now, 28 Nov 2026: the codes sent before for this number stay good until they expire — a second send
   // no longer turns the code they are reading into a "wrong OTP")
   options: { keepEarlier?: boolean } = {}
 ) => {
+  const resolvedEventName = eventName?.trim() || (await getDynamicEventInfo()).eventCode;
   // Generate 6 digit numeric OTP
   const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -44,7 +46,7 @@ export const sendPhoneOtpService = async (
     otp: generatedOtp,
     profile,
     name,
-    eventName,
+    eventName: resolvedEventName,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
@@ -118,8 +120,9 @@ export const sendEmailOtpService = async (
   email: string,
   profile: string = "SPEAKER",
   name: string = "",
-  eventName: string = "BOE2026"
+  eventName?: string
 ) => {
+  const resolvedEventName = eventName?.trim() || (await getDynamicEventInfo()).eventCode;
   const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
 
   await Otp.deleteMany({ email, isVerified: false });
@@ -129,14 +132,14 @@ export const sendEmailOtpService = async (
     otp: generatedOtp,
     profile,
     name,
-    eventName,
+    eventName: resolvedEventName,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
 
   // This used to report "OTP sent successfully" without ever sending anything, so the
   // browser started its resend countdown for a mail that was never posted. Mirrors the
   // WhatsApp path above: only a delivery the mail server actually accepted counts.
-  const { sent, error } = await sendOtpEmail(email, generatedOtp, name, eventName);
+  const { sent, error } = await sendOtpEmail(email, generatedOtp, name, eventName?.trim() || undefined);
 
   // The OTP itself must never reach the browser in production — anyone could read it
   // from this response and verify as someone else. Kept only for local development.
